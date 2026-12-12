@@ -22,7 +22,7 @@
       <div class="actions">
         <button class="cancel" onclick={() => app.closeConfirm()}>{state.cancelLabel}</button>
         {#if state.secondaryLabel}
-          <button class="secondary" onclick={() => { app.closeConfirm(); state.onSecondary?.(); }}>{state.secondaryLabel}</button>
+          <button class="secondary" onclick={() => { const action = state?.onSecondary; app.closeConfirm(); action?.(); }}>{state.secondaryLabel}</button>
         {/if}
         <button class="confirm" class:danger={state.danger} onclick={() => app.runConfirm()}>{state.confirmLabel}</button>
       </div>

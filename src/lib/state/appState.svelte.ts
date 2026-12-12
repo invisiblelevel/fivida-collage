@@ -205,7 +205,6 @@ export class AppState {
 
   setProjectName(name: string) {
     this.projectName = name.trim();
-    this.historyIndex = this.history.length - 1;
     this.pushHistory(true);
   }
 
