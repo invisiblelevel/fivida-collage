@@ -15,6 +15,8 @@ All notable changes to Fivida Collage are documented here.
 - **New screenshots, demo GIF and social preview** for GitHub.
 - **Linux packages** — AppImage and .deb built by GitHub Actions.
 - **Installer repair** — per-machine NSIS and a pre-install hook that closes a running Fivida process, fixing the `tauri-app.exe` write error during upgrades.
+- **Exit prompt fix** — “Exit without saving” now closes the app instead of being swallowed by a reactive-state bug.
+- **Fresh shortcuts** — the installer recreates desktop and Start Menu shortcuts with the new icon and target.
 - **GIF fallback** — gifuct-js is used on WebKitGTK/Linux or older WebView2 runtimes without WebCodecs ImageDecoder.
 
 ### Fixed

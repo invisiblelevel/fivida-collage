@@ -192,6 +192,7 @@ docs/                  screenshots, demo GIF, landing page
 - [ ] Freeform layout editor
 - [x] Linux builds
 - [ ] macOS builds
+- [ ] Android (Tauri 2 mobile; needs mobile UI and file picker)
 
 ### Support
 
