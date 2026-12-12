@@ -1,17 +1,17 @@
 <p align="center">
-  <img src="docs/social-preview.png" alt="Fivida Collage — offline photo collages for Windows" width="100%">
+  <img src="docs/social-preview.png" alt="Fivida Collage — offline photo collages for Windows and Linux" width="100%">
 </p>
 
 <h1 align="center">Fivida Collage</h1>
 
 <p align="center">
-  <b>Offline photo collages for Windows.</b><br>
+  <b>Offline photo collages for Windows and Linux.</b><br>
   No uploads. No account. No watermark. Your photos never leave your computer.
 </p>
 
 <p align="center">
   <a href="https://github.com/invisiblelevel/fivida-collage/releases/latest">
-    <img src="https://img.shields.io/badge/Download-Windows%2010%2F11-ff6b4a?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows">
+    <img src="https://img.shields.io/badge/Download-Windows%20%7C%20Linux-ff6b4a?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows and Linux">
   </a>
   <a href="https://github.com/invisiblelevel/fivida-collage/releases">
     <img src="https://img.shields.io/badge/version-2.0.0-blue?style=for-the-badge" alt="Version 2.0.0">
@@ -31,7 +31,7 @@
 
 ### The short version
 
-Fivida is a small native Windows app for making photo collages. Drop your photos, pick a layout, tweak the spacing, add a style, and export. It works fully offline, has no account and no watermark.
+Fivida is a small native desktop app for making photo collages on Windows and Linux. Drop your photos, pick a layout, tweak the spacing, add a style, and export. It works fully offline, has no account and no watermark.
 
 **Version 2.0 adds the thing most collage apps don't have: GIF collages.** Put up to four animated GIFs into a collage, mix them with static photos, preview the animation and encode a looping GIF locally.
 
@@ -96,16 +96,30 @@ GIF collages are intentionally limited so the app stays fast and predictable:
 
 ### Download
 
-Windows 10 (1903+) / Windows 11, 64-bit.
+Windows 10 (1903+) / Windows 11, 64-bit. Linux x86_64 (AppImage / deb) is built by GitHub Actions.
 
 | Build | Size | What it is |
 |---|---|---|
 | **Fivida Collage 2.0 — Light** | ~5 MB | Recommended. Uses the WebView2 runtime already installed on Windows 10/11; downloads it only if missing. |
 | **Fivida Collage 2.0 — Offline** | ~290 MB | Fully self-contained. Bundles the WebView2 offline installer and works with no internet at all. |
+| **Fivida Collage 2.0 — Linux AppImage** | ~81 MB | Linux x86_64, no package manager needed. |
+| **Fivida Collage 2.0 — Linux .deb** | ~6 MB | For Debian/Ubuntu; install with `sudo apt install ./Fivida-Collage-2.0.0-amd64.deb`. |
 
-Both installers are on the [Releases](https://github.com/invisiblelevel/fivida-collage/releases/latest) page. The app itself never connects to the internet.
+All builds are on the [Releases](https://github.com/invisiblelevel/fivida-collage/releases/latest) page. Linux direct links: [AppImage](https://github.com/invisiblelevel/fivida-collage/releases/download/v2.0.0/Fivida-Collage-2.0.0-x86_64.AppImage) · [deb](https://github.com/invisiblelevel/fivida-collage/releases/download/v2.0.0/Fivida-Collage-2.0.0-amd64.deb). The app itself never connects to the internet.
 
-> The installer is currently unsigned, so Windows SmartScreen may show “Unknown publisher”. Choose **More info → Run anyway**. A signing certificate is on the roadmap.
+> The Windows installer is currently unsigned, so SmartScreen may show “Unknown publisher”. Choose **More info → Run anyway**. A signing certificate is on the roadmap.
+
+Linux quick start:
+
+```bash
+chmod +x Fivida-Collage-2.0.0-x86_64.AppImage
+./Fivida-Collage-2.0.0-x86_64.AppImage
+
+# or
+sudo apt install ./Fivida-Collage-2.0.0-amd64.deb
+```
+
+The 2.0 installer is per-machine and closes a running Fivida process before upgrading, so you no longer need to kill the old app manually.
 
 ### Privacy by design
 
@@ -129,10 +143,11 @@ If you are a privacy-focused user: this is the whole point of the project. You c
 
 Requirements:
 
-- Windows 10/11 with WebView2
+- Windows 10/11 with WebView2, or a Linux distro with WebKitGTK 4.1
 - [Node.js](https://nodejs.org/) **20.19+**
 - [Rust](https://rustup.rs/) **1.77+**
-- Visual Studio Build Tools with the “Desktop development with C++” workload
+- Windows: Visual Studio Build Tools with the “Desktop development with C++” workload
+- Linux: `libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf`
 
 ```bash
 git clone https://github.com/invisiblelevel/fivida-collage.git
@@ -141,14 +156,17 @@ npm install
 npm run tauri dev
 ```
 
-Build both installers:
+Build installers:
 
 ```bash
 npm run build:light     # ~5 MB installer, WebView2 bootstrapper
 npm run build:offline   # ~290 MB installer, bundled WebView2
+npm run build:linux     # Linux AppImage + deb
 ```
 
-Artifacts are written to `src-tauri/target/release/bundle/nsis/`. The `build:light` and `build:offline` scripts use the two Tauri config overlays in `src-tauri/`.
+Windows artifacts are written to `src-tauri/target/release/bundle/nsis/`; Linux artifacts to `bundle/appimage/` and `bundle/deb/`. The scripts use the Tauri config overlays in `src-tauri/`.
+
+Linux release builds run in GitHub Actions: **Actions → Linux release → Run workflow** (or build locally with `npm run build:linux`).
 
 ### Project structure
 
@@ -172,7 +190,8 @@ docs/                  screenshots, demo GIF, landing page
 - [ ] HEIC support
 - [ ] Text and stickers
 - [ ] Freeform layout editor
-- [ ] macOS / Linux builds
+- [x] Linux builds
+- [ ] macOS builds
 
 ### Support
 
@@ -188,7 +207,7 @@ Made by [INV.LVL](https://github.com/invisiblelevel).
 
 ## Русский
 
-Fivida Collage — лёгкий нативный редактор коллажей для Windows. Полностью офлайн: без облака, аккаунта, подписок и водяных знаков. Фотографии не покидают ваш компьютер.
+Fivida Collage — лёгкий нативный редактор коллажей для Windows и Linux. Полностью офлайн: без облака, аккаунта, подписок и водяных знаков. Фотографии не покидают ваш компьютер.
 
 **В версии 2.0 появились GIF-коллажи:** до четырёх анимированных GIF внутри коллажа, вместе со статичными фото, с превью и локальным экспортом в зацикленный GIF.
 
@@ -217,8 +236,11 @@ Fivida Collage — лёгкий нативный редактор коллаже
 
 - **Light, ~5 МБ** — рекомендуется; использует уже установленный WebView2, скачивает его только если его нет.
 - **Offline, ~290 МБ** — полностью автономный установщик со встроенным WebView2. Работает без интернета.
+- **Linux AppImage, ~81 МБ** и **.deb, ~6 МБ** — сборка для x86_64 через GitHub Actions.
 
-Windows 10 (1903+) / Windows 11, 64-bit. Установщик пока без цифровой подписи — SmartScreen может показать «Unknown publisher»; нажмите **Подробнее → Выполнить в любом случае**.
+Windows 10 (1903+) / Windows 11, 64-bit и Linux x86_64 (AppImage / deb). Установщик пока без цифровой подписи — SmartScreen может показать «Unknown publisher»; нажмите **Подробнее → Выполнить в любом случае**.
+
+Linux: `chmod +x Fivida-Collage-2.0.0-x86_64.AppImage && ./Fivida-Collage-2.0.0-x86_64.AppImage` или `sudo apt install ./Fivida-Collage-2.0.0-amd64.deb`.
 
 ### Сборка
 
@@ -229,6 +251,7 @@ npm install
 npm run tauri dev
 npm run build:light
 npm run build:offline
+npm run build:linux
 ```
 
 ### Поддержать
@@ -241,7 +264,7 @@ npm run build:offline
 
 ## 中文
 
-Fivida Collage 是一款轻量的 Windows 原生拼贴工具。完全离线：不需要账号、云端、订阅或水印，照片不会离开你的电脑。
+Fivida Collage 是一款轻量的 Windows / Linux 原生拼贴工具。完全离线：不需要账号、云端、订阅或水印，照片不会离开你的电脑。
 
 **2.0 版本加入了 GIF 拼贴：** 最多 4 张动态 GIF 与静态照片混合，实时预览，并在本机导出循环 GIF。
 
@@ -265,8 +288,9 @@ Fivida 没有服务器，没有遥测、分析或照片上传。轻量安装包�
 
 - **Light（约 5 MB）** — 推荐，使用系统已有的 WebView2。
 - **Offline（约 290 MB）** — 内置 WebView2，完全离线安装。
+- **Linux AppImage（约 81 MB）** 和 **.deb（约 6 MB）** — 由 GitHub Actions 构建。
 
-Windows 10 (1903+) / Windows 11 64 位。安装包目前没有代码签名，SmartScreen 可能提示未知发布者，请选择“更多信息 → 仍要运行”。
+Windows 10 (1903+) / Windows 11 64 位，Linux x86_64（AppImage / deb）。安装包目前没有代码签名，SmartScreen 可能提示未知发布者，请选择“更多信息 → 仍要运行”。
 
 ### 构建
 
@@ -277,6 +301,7 @@ npm install
 npm run tauri dev
 npm run build:light
 npm run build:offline
+npm run build:linux
 ```
 
 MIT 许可证。作者：[INV.LVL](https://github.com/invisiblelevel)。

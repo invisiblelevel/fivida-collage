@@ -2,7 +2,7 @@
 
 All notable changes to Fivida Collage are documented here.
 
-## 2.0.0 — 2026-12-12
+## 2.0.0 — 2026-12-12 (release assets refreshed)
 
 ### Added
 
@@ -13,6 +13,9 @@ All notable changes to Fivida Collage are documented here.
 - **Export dialog.** PNG / JPEG / WebP / GIF, 1080/2048/4096 px, quality control, copy to clipboard and “open folder” after saving.
 - **Light and dark theme**, three languages, new app icon and a new landing page.
 - **New screenshots, demo GIF and social preview** for GitHub.
+- **Linux packages** — AppImage and .deb built by GitHub Actions.
+- **Installer repair** — per-machine NSIS and a pre-install hook that closes a running Fivida process, fixing the `tauri-app.exe` write error during upgrades.
+- **GIF fallback** — gifuct-js is used on WebKitGTK/Linux or older WebView2 runtimes without WebCodecs ImageDecoder.
 
 ### Fixed
 

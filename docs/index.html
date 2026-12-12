@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fivida Collage — Offline Photo Collage Maker for Windows</title>
-  <meta name="description" content="Free offline photo collage maker for Windows. GIF collages, 34 layouts, 7 figures, no account, no watermark, no uploads. Your photos never leave your computer.">
+  <title>Fivida Collage — Offline Photo Collage Maker for Windows &amp; Linux</title>
+  <meta name="description" content="Free offline photo collage maker for Windows and Linux. GIF collages, 34 layouts, 7 figures, no account, no watermark, no uploads. Your photos never leave your computer.">
   <link rel="icon" href="favicon.png">
   <meta property="og:title" content="Fivida Collage — offline photo collages with GIF support">
-  <meta property="og:description" content="No uploads. No account. No watermark. GIF collages, 34 layouts and a fully local workflow for Windows.">
+  <meta property="og:description" content="No uploads. No account. No watermark. GIF collages, 34 layouts and a fully local workflow for Windows and Linux.">
   <meta property="og:image" content="https://invisiblelevel.github.io/fivida-collage/social-preview.png">
   <meta property="og:url" content="https://invisiblelevel.github.io/fivida-collage/">
   <meta property="og:type" content="website">
@@ -101,7 +101,7 @@
     .lock-line { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 26px; font-size: 12px; color: var(--text-3); }
     .lock-line b { color: var(--green); }
 
-    .download-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .download-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .download-card { display: flex; flex-direction: column; gap: 16px; padding: 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); }
     .download-card.recommended { border-color: rgba(255,107,74,.45); box-shadow: 0 0 0 1px rgba(255,107,74,.1) inset; }
     .download-card .tag { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); font-weight: 600; }
@@ -151,9 +151,9 @@
 
 <header>
   <div class="container">
-    <div class="eyebrow"><i></i> v2.0 · free &amp; open source · Windows 10/11</div>
+    <div class="eyebrow"><i></i> v2.0 · free &amp; open source · Windows 10/11 · Linux x86_64</div>
     <h1>Collages that stay <span>on your computer.</span></h1>
-    <p class="lead">A free offline photo collage maker with GIF support. No uploads, no account, no watermark — and no reason to send your photos anywhere.</p>
+    <p class="lead">A free offline photo collage maker for Windows and Linux, with GIF support. No uploads, no account, no watermark — and no reason to send your photos anywhere.</p>
     <div class="hero-buttons">
       <a class="btn btn-primary" href="https://github.com/invisiblelevel/fivida-collage/releases/latest">Download for Windows</a>
       <a class="btn btn-secondary" href="https://github.com/invisiblelevel/fivida-collage">View on GitHub</a>
@@ -232,7 +232,7 @@
     <div class="section-head">
       <div class="kicker">Download</div>
       <h2>Pick your installer.</h2>
-      <p>Windows 10 (1903+) / Windows 11, 64-bit. Both are the same app; only the WebView2 packaging differs.</p>
+      <p>Windows 10 (1903+) / Windows 11, 64-bit, and Linux x86_64. Windows builds differ only in WebView2 packaging; Linux ships as AppImage and .deb.</p>
     </div>
     <div class="download-grid">
       <div class="download-card recommended">
@@ -249,8 +249,16 @@
         <div class="meta"><span>No internet needed</span><span>Self-contained</span></div>
         <a class="btn btn-secondary" href="https://github.com/invisiblelevel/fivida-collage/releases/latest">Download Offline</a>
       </div>
+      <div class="download-card">
+        <span class="tag">Linux · AppImage ~81 MB · deb ~6 MB</span>
+        <h3>Fivida Collage — Linux</h3>
+        <p>Built by GitHub Actions for x86_64. Use the AppImage anywhere, or install the .deb on Debian/Ubuntu.</p>
+        <div class="meta"><span>AppImage</span><span>.deb</span></div>
+        <a class="btn btn-primary" href="https://github.com/invisiblelevel/fivida-collage/releases/download/v2.0.0/Fivida-Collage-2.0.0-x86_64.AppImage">Download AppImage</a>
+        <a class="btn btn-secondary" href="https://github.com/invisiblelevel/fivida-collage/releases/download/v2.0.0/Fivida-Collage-2.0.0-amd64.deb">Download .deb</a>
+      </div>
     </div>
-    <p class="note">The installer is currently unsigned; SmartScreen may ask you to confirm “Unknown publisher”. Code signing is on the roadmap.</p>
+    <p class="note">The Windows installer is currently unsigned; SmartScreen may ask you to confirm “Unknown publisher”. The 2.0 installer is per-machine and closes a running Fivida process before upgrading. Code signing is on the roadmap.</p>
   </div>
 </section>
 
