@@ -1,7 +1,7 @@
 {
   "name": "fivida-collage",
   "version": "2.0.0",
-  "description": "Offline photo collage maker for Windows with GIF collages and a fully local workflow.",
+  "description": "Offline photo collage maker for Windows and Linux with GIF collages and a fully local workflow.",
   "type": "module",
   "author": "INV.LVL",
   "license": "MIT",
