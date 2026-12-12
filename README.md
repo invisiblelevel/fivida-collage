@@ -1,225 +1,289 @@
-# Fivida Collage
+<p align="center">
+  <img src="docs/social-preview.png" alt="Fivida Collage — offline photo collages for Windows" width="100%">
+</p>
 
-**Build photo collages in one click** · **Сборка фотоколлажей в один клик** · **一键生成照片拼贴**
+<h1 align="center">Fivida Collage</h1>
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](../../releases)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6.svg)](#install)
-[![Tauri](https://img.shields.io/badge/tauri-2.12-24C8DB.svg)](https://tauri.app/)
-[![Svelte](https://img.shields.io/badge/svelte-5-FF3E00.svg)](https://svelte.dev/)
-[![Languages](https://img.shields.io/badge/languages-EN%20%7C%20RU%20%7C%20ZH-orange.svg)](#languages)
+<p align="center">
+  <b>Offline photo collages for Windows.</b><br>
+  No uploads. No account. No watermark. Your photos never leave your computer.
+</p>
 
-[English](#english) · [Русский](#русский) · [中文](#中文)
+<p align="center">
+  <a href="https://github.com/invisiblelevel/fivida-collage/releases/latest">
+    <img src="https://img.shields.io/badge/Download-Windows%2010%2F11-ff6b4a?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows">
+  </a>
+  <a href="https://github.com/invisiblelevel/fivida-collage/releases">
+    <img src="https://img.shields.io/badge/version-2.0.0-blue?style=for-the-badge" alt="Version 2.0.0">
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT License">
+  </a>
+</p>
+
+<p align="center">
+  <a href="#english">English</a> · <a href="#русский">Русский</a> · <a href="#中文">中文</a>
+</p>
 
 ---
 
 ## English
 
-Fivida Collage is a lightweight desktop app for building photo collages. Works fully offline — no clouds, subscriptions or data collection.
+### The short version
 
-Pick photos → choose a layout or figure → fine-tune borders, shadows, and backgrounds → export. Everything happens on your machine, nothing is sent anywhere.
+Fivida is a small native Windows app for making photo collages. Drop your photos, pick a layout, tweak the spacing, add a style, and export. It works fully offline, has no account and no watermark.
+
+**Version 2.0 adds the thing most collage apps don't have: GIF collages.** Put up to four animated GIFs into a collage, mix them with static photos, preview the animation and encode a looping GIF locally.
+
+<p align="center">
+  <img src="docs/demo.gif" alt="Fivida Collage demo" width="900">
+</p>
+
+### Why Fivida
+
+- **Private by design.** No uploads, no cloud, no telemetry, no analytics. The app never needs an internet connection. Your photos stay in your file system.
+- **No account, no watermark, no subscription.** Free and MIT-licensed.
+- **Small native app.** Tauri + Svelte, not a 300 MB Electron wrapper.
+- **GIF collages.** The feature that makes a collage move.
+- **Three languages.** English, Russian, Simplified Chinese.
+- **Designed to be used.** A neutral editor UI with a real filmstrip, contextual inspector, project files, autosave and undo/redo.
+
+### Screenshots
+
+| Layouts | Style |
+|---|---|
+| <img src="docs/screenshots/main.png" alt="Fivida Collage layout editor"> | <img src="docs/screenshots/style.png" alt="Fivida Collage style presets"> |
+
+| GIF collage | Export |
+|---|---|
+| <img src="docs/screenshots/gif.png" alt="Fivida Collage GIF collage"> | <img src="docs/screenshots/export.png" alt="Fivida Collage export dialog"> |
+
+### What's new in 2.0
+
+- **GIF collage mode.** Up to 4 animated GIFs, 512/768/1024 px, 10–15 fps, 1–8 s, exported as a looping GIF. Static photos can be mixed in.
+- **New editor UI.** Top bar, contextual inspector with Layout / Style / Background / GIF tabs, a filmstrip with drag-to-reorder, and a canvas-only zoom.
+- **Project files.** Save/open `.fivida` projects, autosave, recent-session restore and a “save before exit” guard.
+- **Crop and pan.** Drag a photo inside a cell to choose the crop; scroll to zoom; reset in one click.
+- **Better export.** PNG, JPEG, WebP and GIF; 1080 / 2048 / 4096 px; quality control; copy to clipboard; “open folder” after saving.
+- **Light and dark theme.** Plus three languages and a redesigned app icon.
+- **Bug fixes.** Symmetrical spacing, correct figure counts, no hidden extra photos, reliable undo/redo with background images, and resolution-independent styles.
 
 ### Features
 
-- **15 regular grid layouts** — from 1×2 to 5×3
-- **~19 irregular layouts** — Journal, Mosaic, Film strip, Polaroid, Pyramid, and more
-- **7 figures** — Circle, Ellipse, Pyramid, Hexagon, Honeycomb, Diamonds, Stars
-- **Free rotation** — grab the handle and turn each photo to any angle with auto-scaling
-- **Drag-n-drop** — swap photos between cells directly on the canvas
-- **Drag-n-drop files** — drop images from your file explorer directly into the window
-- **Backgrounds** — solid colors, 14 seamless SVG patterns, custom images, or transparent
-- **Style presets** — 6 one-click styles (Clean, Polaroid, Film, Shadow box, Bold, Minimal)
-- **Borders and shadows** — thickness, color, corner radius, shadow intensity
-- **Aspect ratios** — 1:1, 4:5, 16:9, 9:16 for social media
-- **Undo/Redo** — full history of your edits with `Ctrl+Z` / `Ctrl+Y`
-- **Custom HSV color picker** with HEX input
-- **Export** — PNG / JPEG / WebP
-- **Three languages** — English, Russian, Simplified Chinese, with system auto-detection
-- **Interface zoom** — 100% / 150% / 200%
-- **Fully offline** — installer bundles WebView2, works without internet
+| Category | What you get |
+|---|---|
+| Layouts | 15 grids (1×2 … 5×3) + 19 irregular layouts (Journal, Header, Triptych, Mosaic, Film strip, Polaroid, Pyramid, …) |
+| Figures | Circle, Ellipse, Pyramid, Hexagon, Honeycomb, Diamonds, Stars; adjustable photo count and size |
+| GIF | Up to 4 animated GIFs, mixed with static photos, live preview, looping GIF export |
+| Photos | Cover crop, per-cell pan/zoom, rotation, replace, delete, shuffle, drag-to-reorder, paste with `Ctrl+V` |
+| Backgrounds | Solid colour, 14 seamless SVG patterns, custom image (cover/contain/stretch), transparency |
+| Style | 6 one-click looks, border width/colour, corner radius, shadow |
+| Canvas | 1:1, 4:5, 16:9, 9:16; transparent PNG; checkerboard preview |
+| Export | PNG, JPEG, WebP, GIF; 1080/2048/4096; quality slider; copy to clipboard |
+| Workflow | Project files, autosave, close guard, undo/redo (80 steps), dark/light theme, EN/RU/ZH |
 
-### Layouts and figures
+### GIF collages
 
-| Category | Count | Examples |
+GIF collages are intentionally limited so the app stays fast and predictable:
+
+- **Max 4 animated GIFs.** Extra GIFs are rendered as static first frames.
+- **512, 768 or 1024 px** output, **10/12/15 fps**, **1–8 seconds**.
+- **GIF is 256 colours.** Photos can band; 12 fps at 768 px is the sweet spot.
+- **Frames are encoded one at a time**, so memory stays low. No 4 GB frame buffers.
+- Animated preview runs in the canvas; export is a normal looping GIF.
+
+> Tip: for photo-heavy animations, export at 768 px and 12 fps. For flat graphics, 1024 px also looks good.
+
+### Download
+
+Windows 10 (1903+) / Windows 11, 64-bit.
+
+| Build | Size | What it is |
 |---|---|---|
-| Regular grids | 15 | 1×2, 2×2, 3×3, 4×3, 5×3 |
-| Irregular layouts | 19 | Journal, Header, Triptych, Mosaic, Film strip, Polaroid |
-| Figures | 7 | Circle, Ellipse, Pyramid, Hexagon, Honeycomb, Diamonds, Stars |
+| **Fivida Collage 2.0 — Light** | ~5 MB | Recommended. Uses the WebView2 runtime already installed on Windows 10/11; downloads it only if missing. |
+| **Fivida Collage 2.0 — Offline** | ~290 MB | Fully self-contained. Bundles the WebView2 offline installer and works with no internet at all. |
 
-### Tech Stack
+Both installers are on the [Releases](https://github.com/invisiblelevel/fivida-collage/releases/latest) page. The app itself never connects to the internet.
 
-Tauri 2.12 · SvelteKit + Svelte 5 (runes) · TypeScript · Rust · Vite 7 · Canvas 2D
+> The installer is currently unsigned, so Windows SmartScreen may show “Unknown publisher”. Choose **More info → Run anyway**. A signing certificate is on the roadmap.
 
-### Install
+### Privacy by design
 
-Download **Fivida Collage Setup v1.1.0.exe** from [Releases](../../releases), run, install (choose English / Russian / Chinese). No dependencies needed — everything is bundled, including WebView2 runtime.
+Fivida does not have a server. There is no telemetry, no analytics SDK, no crash uploader and no account system. The only network access is the optional WebView2 bootstrapper in the light installer. Photos are opened through the system file dialog and stay on disk. The GIF encoder runs locally in the app.
 
-Windows 10 version 1903 or newer / Windows 11 (64-bit).
+If you are a privacy-focused user: this is the whole point of the project. You can verify it in the source, in the Tauri config and with any network monitor.
+
+### Keyboard shortcuts
+
+| Action | Shortcut |
+|---|---|
+| Undo / Redo | `Ctrl+Z` / `Ctrl+Y` or `Ctrl+Shift+Z` |
+| Save project | `Ctrl+S` |
+| Save project as | `Ctrl+Shift+S` |
+| Open project | `Ctrl+O` |
+| Paste image | `Ctrl+V` |
+| Delete selected photo | `Delete` / `Backspace` |
+| Cancel crop mode | `Esc` |
 
 ### Build from source
 
 Requirements:
 
-- [Node.js](https://nodejs.org/) 18+
-- [Rust](https://rustup.rs/) 1.75+
-- Windows 10/11 with WebView2 (usually preinstalled)
+- Windows 10/11 with WebView2
+- [Node.js](https://nodejs.org/) **20.19+**
+- [Rust](https://rustup.rs/) **1.77+**
+- Visual Studio Build Tools with the “Desktop development with C++” workload
 
-Steps:
+```bash
+git clone https://github.com/invisiblelevel/fivida-collage.git
+cd fivida-collage
+npm install
+npm run tauri dev
+```
 
-1. `git clone https://github.com/invisiblelevel/fivida-collage.git`
-2. `cd fivida-collage`
-3. `npm install`
-4. `npm run tauri dev` — dev mode
-5. `npm run tauri build` — release build
+Build both installers:
 
-The installer will appear in `src-tauri/target/release/bundle/nsis/`.
+```bash
+npm run build:light     # ~5 MB installer, WebView2 bootstrapper
+npm run build:offline   # ~290 MB installer, bundled WebView2
+```
+
+Artifacts are written to `src-tauri/target/release/bundle/nsis/`. The `build:light` and `build:offline` scripts use the two Tauri config overlays in `src-tauri/`.
+
+### Project structure
+
+```
+src/lib/render/        geometry, layouts, canvas renderer, GIF decoder/encoder
+src/lib/state/         app state, history, project files, autosave
+src/lib/components/    new editor shell, inspector, filmstrip, export dialog
+src/lib/i18n/          EN / RU / ZH dictionaries
+src-tauri/             Tauri shell, capabilities, installer configs
+docs/                  screenshots, demo GIF, landing page
+```
+
+### Roadmap
+
+- [x] New editor shell
+- [x] Project save/open/autosave
+- [x] Per-cell crop and pan
+- [x] GIF collages
+- [ ] Code signing
+- [ ] Auto-updater
+- [ ] HEIC support
+- [ ] Text and stickers
+- [ ] Freeform layout editor
+- [ ] macOS / Linux builds
+
+### Support
+
+If Fivida saved you some time, **star the repository** — it helps other people find a local, no-nonsense collage maker. There is also a “Support the project” dialog inside the app if you want to buy the developer a coffee.
 
 ### License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
 
-### Author
-
-INV.LVL · [@invisiblelevel](https://github.com/invisiblelevel)
+Made by [INV.LVL](https://github.com/invisiblelevel).
 
 ---
 
 ## Русский
 
-Fivida Collage — лёгкое десктопное приложение для сборки коллажей из фотографий. Работает полностью оффлайн — без облаков, подписок и сбора данных.
+Fivida Collage — лёгкий нативный редактор коллажей для Windows. Полностью офлайн: без облака, аккаунта, подписок и водяных знаков. Фотографии не покидают ваш компьютер.
 
-Выбрал фото → выбрал раскладку или фигуру → подкрутил рамки, тени и фон → экспортировал. Всё происходит на твоей машине, ничего никуда не отправляется.
+**В версии 2.0 появились GIF-коллажи:** до четырёх анимированных GIF внутри коллажа, вместе со статичными фото, с превью и локальным экспортом в зацикленный GIF.
 
-### Что умеет
+<p align="center">
+  <img src="docs/screenshots/main.png" alt="Fivida Collage — интерфейс" width="900">
+</p>
 
-- **15 регулярных сеток** — от 1×2 до 5×3
-- **~19 нерегулярных раскладок** — Журнал, Мозаика, Киноплёнка, Полароид, Пирамида и другие
-- **7 фигур** — Круг, Овал, Пирамида, Шестиугольник, Соты, Ромбы, Звёзды
-- **Свободный поворот** — схвати значок и крути фото на любой угол, с автомасштабом
-- **Drag-n-drop** — перетаскивай фото между ячейками прямо на канвасе
-- **Drag-n-drop файлов** — перетаскивай картинки из проводника прямо в окно программы
-- **Фоны** — сплошные цвета, 14 бесшовных SVG-паттернов, свои картинки или прозрачность
-- **Пресеты стилей** — 6 готовых стилей в один клик (Чистый, Полароид, Плёнка, Тень-бокс, Дерзкий, Минимал)
-- **Рамки и тени** — толщина, цвет, скругление, интенсивность тени
-- **Пропорции** — 1:1, 4:5, 16:9, 9:16 для соцсетей
-- **Undo/Redo** — полная история изменений с `Ctrl+Z` / `Ctrl+Y`
-- **Кастомный HSV-пикер** с HEX-инпутом
-- **Экспорт** — PNG / JPEG / WebP
-- **Три языка** — английский, русский, китайский (упрощённый), с авто-определением системного
-- **Зум интерфейса** — 100% / 150% / 200%
-- **Полностью оффлайн** — установщик содержит WebView2, работает без интернета
+### Что внутри
 
-### Раскладки и фигуры
+- **34 раскладки** — 15 сеток и 19 нерегулярных layouts (Журнал, Шапка, Триптих, Мозаика, Киноплёнка, Полароид, Пирамида…)
+- **7 фигур** — круг, овал, пирамида, шестиугольник, соты, ромбы, звёзды
+- **GIF-коллажи** — до 4 гифок, 512/768/1024 px, 10–15 fps, 1–8 секунд, экспорт в GIF
+- **Кадрирование** — тяните фото внутри ячейки, колесо мыши меняет масштаб
+- **Фоны** — цвет, 14 бесшовных SVG-узоров, своя картинка, прозрачность
+- **Стили** — 6 пресетов, рамки, скругления, тени
+- **Проекты** — `.fivida`, автосохранение, восстановление сессии, защита от закрытия
+- **Экспорт** — PNG / JPEG / WebP / GIF, 1080/2048/4096, качество, копирование в буфер
+- **Три языка** и **светлая/тёмная тема**
+- **80 шагов undo/redo**, drag-n-drop, вставка из буфера
 
-| Категория | Количество | Примеры |
-|---|---|---|
-| Регулярные сетки | 15 | 1×2, 2×2, 3×3, 4×3, 5×3 |
-| Нерегулярные раскладки | 19 | Журнал, Шапка, Триптих, Мозаика, Киноплёнка, Полароид |
-| Фигуры | 7 | Круг, Овал, Пирамида, Шестиугольник, Соты, Ромбы, Звёзды |
+### Приватность
 
-### Стек
+У Fivida нет сервера. Ни телеметрии, ни аналитики, ни загрузки фото. В лёгком установщике есть только загрузка WebView2 при первом запуске — сама программа в интернет не ходит. Это можно проверить по исходникам и любым сетевым монитором.
 
-Tauri 2.12 · SvelteKit + Svelte 5 (runes) · TypeScript · Rust · Vite 7 · Canvas 2D
+### Скачать
 
-### Установка
+- **Light, ~5 МБ** — рекомендуется; использует уже установленный WebView2, скачивает его только если его нет.
+- **Offline, ~290 МБ** — полностью автономный установщик со встроенным WebView2. Работает без интернета.
 
-Скачай **Fivida Collage Setup v1.1.0.exe** из раздела [Releases](../../releases), запусти, установи (выбери язык: русский / английский / китайский). Зависимости не нужны — всё вшито в инсталлер, включая WebView2.
+Windows 10 (1903+) / Windows 11, 64-bit. Установщик пока без цифровой подписи — SmartScreen может показать «Unknown publisher»; нажмите **Подробнее → Выполнить в любом случае**.
 
-Поддерживается Windows 10 (версия 1903+) / Windows 11 (64-bit).
+### Сборка
 
-### Сборка из исходников
+Нужны Node.js 20.19+, Rust 1.77+ и Visual Studio Build Tools.
 
-Требования:
+```bash
+npm install
+npm run tauri dev
+npm run build:light
+npm run build:offline
+```
 
-- [Node.js](https://nodejs.org/) 18+
-- [Rust](https://rustup.rs/) 1.75+
-- Windows 10/11 с WebView2 (обычно уже установлен)
+### Поддержать
 
-Шаги:
+Поставьте звезду репозиторию — это помогает другим найти приватный офлайн-редактор коллажей. В приложении есть диалог «Поддержать проект».
 
-1. `git clone https://github.com/invisiblelevel/fivida-collage.git`
-2. `cd fivida-collage`
-3. `npm install`
-4. `npm run tauri dev` — dev-режим
-5. `npm run tauri build` — релиз
-
-Готовый установщик появится в `src-tauri/target/release/bundle/nsis/`.
-
-### Лицензия
-
-MIT — см. [LICENSE](LICENSE).
-
-### Автор
-
-INV.LVL · [@invisiblelevel](https://github.com/invisiblelevel)
+Лицензия MIT. Автор — [INV.LVL](https://github.com/invisiblelevel).
 
 ---
 
 ## 中文
 
-Fivida Collage 是一款轻量的桌面照片拼贴工具。完全离线运行——无需云端、订阅或数据收集。
+Fivida Collage 是一款轻量的 Windows 原生拼贴工具。完全离线：不需要账号、云端、订阅或水印，照片不会离开你的电脑。
 
-选照片 → 选布局或图形 → 调整边框、阴影和背景 → 导出。所有处理都在本机完成，不会上传到任何地方。
+**2.0 版本加入了 GIF 拼贴：** 最多 4 张动态 GIF 与静态照片混合，实时预览，并在本机导出循环 GIF。
 
 ### 功能
 
-- **15 种规则网格布局** — 从 1×2 到 5×3
-- **约 19 种不规则布局** — 杂志、马赛克、胶片、拍立得、金字塔等
-- **7 种图形** — 圆形、椭圆、金字塔、六边形、蜂窝、菱形、星形
-- **自由旋转** — 抓住手柄，任意角度旋转每张照片，自动缩放
-- **拖放** — 直接在画布上交换单元格中的照片
-- **拖放文件** — 将图片从文件资源管理器直接拖入窗口
-- **背景** — 纯色、14 种无缝 SVG 图案、自定义图片或透明
-- **样式预设** — 6 种一键样式（干净、拍立得、胶片、阴影盒、大胆、极简）
-- **边框与阴影** — 厚度、颜色、圆角、阴影强度
-- **长宽比** — 1:1、4:5、16:9、9:16（适用于社交媒体）
-- **撤销/重做** — 使用 `Ctrl+Z` / `Ctrl+Y` 的完整编辑历史记录
-- **自定义 HSV 取色器**，支持 HEX 输入
-- **导出** — PNG / JPEG / WebP
-- **三种语言** — 英语、俄语、简体中文，支持系统自动检测
-- **界面缩放** — 100% / 150% / 200%
-- **完全离线** — 安装包内置 WebView2，无需网络即可运行
+- **34 种布局**：15 种网格 + 19 种不规则布局
+- **7 种图形**：圆形、椭圆、金字塔、六边形、蜂窝、菱形、星形
+- **GIF 拼贴**：最多 4 张 GIF，512/768/1024 px，10–15 fps，1–8 秒
+- **裁剪与平移**：在格子里拖动照片，滚轮缩放
+- **背景**：纯色、14 种无缝 SVG 图案、自定义图片、透明
+- **样式**：6 种预设、边框、圆角、阴影
+- **项目**：`.fivida` 文件、自动保存、恢复上次会话
+- **导出**：PNG / JPEG / WebP / GIF，1080/2048/4096，质量调节，复制到剪贴板
+- **三种语言**、**浅色/深色主题**、80 步撤销/重做
 
-### 布局与图形
+### 隐私
 
-| 类别 | 数量 | 示例 |
-|---|---|---|
-| 规则网格 | 15 | 1×2、2×2、3×3、4×3、5×3 |
-| 不规则布局 | 19 | 杂志、顶栏、三联、马赛克、胶片、拍立得 |
-| 图形 | 7 | 圆形、椭圆、金字塔、六边形、蜂窝、菱形、星形 |
+Fivida 没有服务器，没有遥测、分析或照片上传。轻量安装包只会在缺少 WebView2 时联网安装运行时；应用本身完全离线运行。
 
-### 技术栈
+### 下载
 
-Tauri 2.12 · SvelteKit + Svelte 5 (runes) · TypeScript · Rust · Vite 7 · Canvas 2D
+- **Light（约 5 MB）** — 推荐，使用系统已有的 WebView2。
+- **Offline（约 290 MB）** — 内置 WebView2，完全离线安装。
 
-### 安装
+Windows 10 (1903+) / Windows 11 64 位。安装包目前没有代码签名，SmartScreen 可能提示未知发布者，请选择“更多信息 → 仍要运行”。
 
-从 [Releases](../../releases) 下载 **Fivida Collage Setup v1.1.0.exe**，运行并安装（可选英语 / 俄语 / 中文）。无需任何依赖 — 全部已打包，含 WebView2 运行时。
+### 构建
 
-支持 Windows 10（1903 或更新版本）/ Windows 11（64 位）。
+需要 Node.js 20.19+、Rust 1.77+ 和 Visual Studio Build Tools。
 
-### 从源码构建
+```bash
+npm install
+npm run tauri dev
+npm run build:light
+npm run build:offline
+```
 
-环境要求：
+MIT 许可证。作者：[INV.LVL](https://github.com/invisiblelevel)。
 
-- [Node.js](https://nodejs.org/) 18+
-- [Rust](https://rustup.rs/) 1.75+
-- Windows 10/11 且已安装 WebView2（通常系统自带）
+---
 
-步骤：
-
-1. `git clone https://github.com/invisiblelevel/fivida-collage.git`
-2. `cd fivida-collage`
-3. `npm install`
-4. `npm run tauri dev` — 开发模式
-5. `npm run tauri build` — 发布构建
-
-安装包将生成于 `src-tauri/target/release/bundle/nsis/`。
-
-### 许可证
-
-MIT — 见 [LICENSE](LICENSE)。
-
-### 作者
-
-INV.LVL · [@invisiblelevel](https://github.com/invisiblelevel)
+<p align="center">
+  <b>If Fivida is useful, please star the repo ⭐</b><br>
+  It helps more people find a collage maker that does not upload their photos.
+</p>

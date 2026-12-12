@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest an improvement for Fivida Collage
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      placeholder: I want to…
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: dropdown
+    id: privacy
+    attributes:
+      label: Does it require a network connection?
+      options:
+        - No, fully local
+        - Maybe
+        - Yes
+    validations:
+      required: true

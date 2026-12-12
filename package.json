@@ -1,8 +1,32 @@
 {
-  "name": "tauri-app",
-  "version": "1.1.0",
-  "description": "",
+  "name": "fivida-collage",
+  "version": "2.0.0",
+  "description": "Offline photo collage maker for Windows with GIF collages and a fully local workflow.",
   "type": "module",
+  "author": "INV.LVL",
+  "license": "MIT",
+  "homepage": "https://invisiblelevel.github.io/fivida-collage/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/invisiblelevel/fivida-collage.git"
+  },
+  "bugs": {
+    "url": "https://github.com/invisiblelevel/fivida-collage/issues"
+  },
+  "keywords": [
+    "photo-collage",
+    "collage-maker",
+    "offline",
+    "windows",
+    "tauri",
+    "svelte",
+    "gif",
+    "image-editor",
+    "no-watermark"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
@@ -10,17 +34,17 @@
     "prepare": "svelte-kit sync || echo ''",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "build:light": "tauri build --config src-tauri/tauri.light.conf.json",
+    "build:offline": "tauri build --config src-tauri/tauri.offline.conf.json"
   },
-  "license": "MIT",
   "dependencies": {
     "@lucide/svelte": "^1.54.0",
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-dialog": "^2.8.1",
     "@tauri-apps/plugin-fs": "^2.6.0",
     "@tauri-apps/plugin-opener": "^2",
-    "collageify": "^1.0.0",
-    "tauri-plugin-sys-locale-api": "^0.1.2"
+    "gifenc": "^1.0.3"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "^3.0.10",

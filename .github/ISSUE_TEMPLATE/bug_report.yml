@@ -1,0 +1,45 @@
+name: Bug report
+description: Something is broken in Fivida Collage
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for the report! Please add as much detail as possible.
+  - type: input
+    id: version
+    attributes:
+      label: Fivida version
+      placeholder: 2.0.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 23H2
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: 1. Add photos… 2. Choose layout… 3. Export…
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Input files
+      description: Image format, size and whether the file is a GIF. Do not upload private photos unless necessary.

@@ -1,129 +1,131 @@
 import { getContext, setContext } from 'svelte';
-import { getInitialLocale, saveLocale, mapSystemLocale, type Locale } from '$lib/i18n/index.js';
+import { getInitialLocale, saveLocale, type Locale } from '$lib/i18n/index.js';
 import { STYLE_PRESETS } from './stylePresets.js';
+import {
+  buildGridCells,
+  cellsForCollage,
+  clampFigureCount,
+  figureCells,
+  type LayoutPreset,
+} from '$lib/render/layouts.js';
+import type {
+  AspectRatio,
+  BackgroundSettings,
+  Cell,
+  CellTransform,
+  CollageSection,
+  CollageSettings,
+  FigureKind,
+  GifOptions,
+  HistorySnapshot,
+  SelectedImage,
+  Toast,
+  ToastType,
+} from '$lib/render/types.js';
+import { GifSource } from '$lib/render/gifSource.js';
+import { defaultCollage } from '$lib/render/defaults.js';
 
-export type CollageSection = 'grids' | 'layouts' | 'figures' | 'style';
-export type CellShape = 'rect' | 'circle' | 'ellipse' | 'hexagon' | 'diamond' | 'star';
-export type FigureKind = 'circle' | 'ellipse' | 'pyramid' | 'hexagon' | 'honeycomb' | 'diamonds' | 'stars';
-export type AspectRatio = '1:1' | '4:5' | '16:9' | '9:16';
+const uid = () => {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
+  return `id-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+};
 
-export type BackgroundType = 'color' | 'pattern' | 'image' | 'transparent';
-export type ImageFit = 'cover' | 'contain' | 'stretch';
-export type PatternKind = 'dots' | 'grid' | 'grid-bold' | 'diagonal' | 'diagonal-cross' | 'chevron' | 'waves' | 'crosses' | 'plus-grid' | 'triangles' | 'hexagons' | 'circles' | 'dashes' | 'confetti';
+const defaultTransform = (): CellTransform => ({ zoom: 1, offsetX: 0, offsetY: 0 });
 
-export interface SelectedImage {
-  file: File;
-  path: string;
-  thumbUrl: string;
-}
-
-export interface Cell {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  shape?: CellShape;
-}
-
-export interface BackgroundSettings {
-  type: BackgroundType;
-  color: string;
-  pattern: PatternKind;
-  patternColor: string;
-  patternScale: number;
-  image: SelectedImage | null;
-  imageFit: ImageFit;
-  imageBackdrop: string;
-}
-
-export interface CollageSettings {
-  columns: number;
-  rows: number;
-  gap: number;
-  aspectRatio: AspectRatio;
-  background: BackgroundSettings;
-  outputWidth: number;
-  layout: Cell[] | null;
-  activeFigure: FigureKind | null;
-  figurePhotoCount: number;
-  figureScale: number;
-
-  borderWidth: number;
-  borderColor: string;
-  borderRadius: number;
-  shadowIntensity: number;
-}
-
-interface HistorySnapshot {
-  collage: CollageSettings;
-  rotations: number[];
-  images: SelectedImage[];
+function cloneCollage(source: CollageSettings): CollageSettings {
+  return {
+    ...source,
+    layout: source.layout ? source.layout.map((cell) => ({ ...cell })) : null,
+    background: {
+      ...source.background,
+      image: source.background.image
+        ? { ...source.background.image }
+        : null,
+    },
+  };
 }
 
 export class AppState {
-  activeSection = $state<CollageSection>('grids');
+  activeSection = $state<CollageSection>('layout');
   locale = $state<Locale>(getInitialLocale());
-  zoomLevel = $state<number>(1.0);
+  viewZoom = $state(1);
+  theme = $state<'dark' | 'light'>('dark');
 
-  // Модалки
+  // Modals and menus
+  showExport = $state(false);
+  exportPreferred = $state<'png' | 'jpeg' | 'webp' | 'gif'>('png');
   showAbout = $state(false);
   showSupport = $state(false);
+  confirmState = $state<null | {
+    title: string;
+    message: string;
+    confirmLabel: string;
+    cancelLabel: string;
+    secondaryLabel?: string;
+    onSecondary?: () => void | Promise<void>;
+    danger?: boolean;
+    onConfirm: () => void | Promise<void>;
+  }>(null);
 
+  // Project
+  projectName = $state('');
+  projectPath = $state('');
+  dirty = $state(false);
+  hasAutosave = $state(false);
+  lastSavedAt = $state<Date | null>(null);
+
+  // Collage data
   collageImages = $state<SelectedImage[]>([]);
   collageRotations = $state<number[]>([]);
+  collageTransforms = $state<CellTransform[]>([]);
+  selectedIndex = $state<number | null>(null);
+  cropIndex = $state<number | null>(null);
 
-  collageHoveredIndex = $state<number | null>(null);
-  
-  collage = $state<CollageSettings>({
-    columns: 2,
-    rows: 2,
-    gap: 10,
-    aspectRatio: '1:1',
-    background: {
-      type: 'color',
-      color: '#ffffff',
-      pattern: 'dots',
-      patternColor: '#222222',
-      patternScale: 1.0,
-      image: null,
-      imageFit: 'cover',
-      imageBackdrop: '#ffffff',
-    },
-    outputWidth: 1024,
-    layout: null,
-    activeFigure: null,
-    figurePhotoCount: 6,
-    figureScale: 1.0,
+  collage = $state<CollageSettings>(defaultCollage());
 
-    borderWidth: 0,
-    borderColor: '#000000',
-    borderRadius: 0,
-    shadowIntensity: 0,
-  });
-
-  // История (Undo/Redo)
+  // History
   history = $state<HistorySnapshot[]>([]);
   historyIndex = $state(-1);
-  maxHistory = 50;
+  maxHistory = 80;
+
+  // GIF
+  gifOptions = $state<GifOptions>({ width: 768, fps: 12, durationMs: 4000 });
+  gifPlayback = $state(true);
+  gifVersion = $state(0);
+  gifError = $state('');
+  gifSources = new Map<string, GifSource>();
+  private gifSyncSeq = 0;
+
+  // Toasts
+  toasts = $state<Toast[]>([]);
+  private toastSeq = 0;
 
   constructor() {
-    this.pushHistory();
+    this.pushHistory(false);
   }
 
-  pushHistory() {
+  // ---------- History ----------
+  pushHistory(markDirty = true) {
     if (this.historyIndex < this.history.length - 1) {
       this.history = this.history.slice(0, this.historyIndex + 1);
     }
     const snapshot: HistorySnapshot = {
-      collage: JSON.parse(JSON.stringify(this.collage)),
+      collage: cloneCollage(this.collage),
+      images: [...this.collageImages],
       rotations: [...this.collageRotations],
-      images: [...this.collageImages]
+      transforms: this.collageTransforms.map((t) => ({ ...t })),
+      projectName: this.projectName,
     };
     this.history.push(snapshot);
     if (this.history.length > this.maxHistory) {
       this.history.shift();
     }
     this.historyIndex = this.history.length - 1;
+    if (markDirty) this.dirty = true;
+  }
+
+  commitHistory() {
+    this.pushHistory(true);
   }
 
   undo() {
@@ -143,147 +145,239 @@ export class AppState {
   restoreHistory() {
     const snap = this.history[this.historyIndex];
     if (!snap) return;
-    this.collage = JSON.parse(JSON.stringify(snap.collage));
-    this.collageRotations = [...snap.rotations];
+    this.collage = cloneCollage(snap.collage);
     this.collageImages = [...snap.images];
-    this.collageHoveredIndex = null;
+    this.collageRotations = [...snap.rotations];
+    this.collageTransforms = snap.transforms.map((t) => ({ ...t }));
+    this.projectName = snap.projectName;
+    this.selectedIndex = null;
+    this.cropIndex = null;
+    this.dirty = true;
+    this.syncGifs();
   }
 
-  setSection(s: CollageSection) { this.activeSection = s; }
-  setLocale(l: Locale) { this.locale = l; saveLocale(l); }
+  get canUndo() { return this.historyIndex > 0; }
+  get canRedo() { return this.historyIndex < this.history.length - 1; }
+
+  // ---------- UI ----------
+  setSection(section: CollageSection) { this.activeSection = section; }
+  openAbout() { this.showAbout = true; }
+  closeAbout() { this.showAbout = false; this.showSupport = false; }
+  openSupport() { this.showSupport = true; }
+  closeSupport() { this.showSupport = false; }
+  setLocale(locale: Locale) { this.locale = locale; saveLocale(locale); }
 
   initLocale() {
     if (typeof localStorage !== 'undefined') {
       const saved = localStorage.getItem('fivida.locale');
       if (saved === 'ru' || saved === 'en' || saved === 'zh') return;
     }
-    const sysLocale = typeof navigator !== 'undefined' ? navigator.language : null;
-    const mapped = mapSystemLocale(sysLocale);
+    const mapped = (typeof navigator !== 'undefined' && navigator.language)
+      ? (navigator.language.toLowerCase().startsWith('zh') ? 'zh'
+        : navigator.language.toLowerCase().startsWith('ru') ? 'ru' : 'en')
+      : 'ru';
     this.locale = mapped;
     saveLocale(mapped);
   }
 
-  setZoom(level: number) {
-    this.zoomLevel = level;
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem('fivida.zoom', String(level));
+  initTheme() {
+    if (typeof localStorage === 'undefined') return;
+    const saved = localStorage.getItem('fivida.theme');
+    const theme = saved === 'light' ? 'light' : 'dark';
+    this.setTheme(theme);
+  }
+
+  setTheme(theme: 'dark' | 'light') {
+    this.theme = theme;
+    if (typeof document !== 'undefined') document.documentElement.dataset.theme = theme;
+    if (typeof localStorage !== 'undefined') localStorage.setItem('fivida.theme', theme);
+  }
+
+  setViewZoom(level: number) {
+    this.viewZoom = Math.max(0.25, Math.min(4, level));
+  }
+
+  zoomBy(delta: number) {
+    this.setViewZoom(this.viewZoom + delta);
+  }
+
+  resetZoom() { this.viewZoom = 1; }
+
+  setProjectName(name: string) {
+    this.projectName = name.trim();
+    this.historyIndex = this.history.length - 1;
+    this.pushHistory(true);
+  }
+
+  // ---------- Images ----------
+  addImages(images: SelectedImage[]) {
+    if (images.length === 0) return;
+    const start = this.collageImages.length;
+    this.collageImages = [...this.collageImages, ...images];
+    this.collageRotations = [...this.collageRotations, ...images.map(() => 0)];
+    this.collageTransforms = [...this.collageTransforms, ...images.map(defaultTransform)];
+    this.selectedIndex = start;
+    this.pushHistory(true);
+    this.syncGifs();
+  }
+
+  removeImage(index: number) {
+    if (index < 0 || index >= this.collageImages.length) return;
+    const removed = this.collageImages[index];
+    this.collageImages = this.collageImages.filter((_, i) => i !== index);
+    this.collageRotations = this.collageRotations.filter((_, i) => i !== index);
+    this.collageTransforms = this.collageTransforms.filter((_, i) => i !== index);
+    if (this.selectedIndex === index) this.selectedIndex = this.collageImages.length ? Math.min(index, this.collageImages.length - 1) : null;
+    else if (this.selectedIndex !== null && this.selectedIndex > index) this.selectedIndex--;
+    if (this.cropIndex === index) this.cropIndex = null;
+    else if (this.cropIndex !== null && this.cropIndex > index) this.cropIndex--;
+    this.pushHistory(true);
+    this.syncGifs();
+    if (removed?.id) {
+      this.gifSources.get(removed.id)?.close();
+      this.gifSources.delete(removed.id);
     }
   }
 
-  openAbout() { this.showAbout = true; }
-  closeAbout() { this.showAbout = false; this.showSupport = false; }
-  openSupport() { this.showSupport = true; }
-  closeSupport() { this.showSupport = false; }
-
-  addCollageImages(images: SelectedImage[]) {
-    this.collageImages = [...this.collageImages, ...images];
-    this.collageRotations = [...this.collageRotations, ...images.map(() => 0)];
-    this.pushHistory();
-  }
-
-  removeCollageImage(index: number) {
-    // thumbUrl не отзываем: картинка может вернуться через Undo
-    this.collageImages = this.collageImages.filter((_, i) => i !== index);
-    this.collageRotations = this.collageRotations.filter((_, i) => i !== index);
-    if (this.collageHoveredIndex === index) this.collageHoveredIndex = null;
-    this.pushHistory();
-  }
-
-  replaceCollageImage(index: number, newImage: SelectedImage) {
+  replaceImage(index: number, image: SelectedImage) {
     if (index < 0 || index >= this.collageImages.length) return;
     const arr = [...this.collageImages];
-    arr[index] = newImage;
+    arr[index] = image;
     this.collageImages = arr;
-
     const rot = [...this.collageRotations];
     rot[index] = 0;
     this.collageRotations = rot;
-    this.pushHistory();
+    const transforms = this.collageTransforms.map((t) => ({ ...t }));
+    transforms[index] = defaultTransform();
+    this.collageTransforms = transforms;
+    this.pushHistory(true);
+    this.syncGifs();
   }
 
-  clearCollageImages() {
+  clearImages() {
+    this.gifSources.forEach((source) => source.close());
+    this.gifSources.clear();
+    this.gifVersion++;
     this.collageImages = [];
     this.collageRotations = [];
-    this.collageHoveredIndex = null;
-    this.pushHistory();
+    this.collageTransforms = [];
+    this.selectedIndex = null;
+    this.cropIndex = null;
+    this.pushHistory(true);
   }
 
-  swapCollageImages(a: number, b: number) {
-    if (a === b) return;
-    const arr = [...this.collageImages];
-    const rot = [...this.collageRotations];
-    if (a < 0 || b < 0 || a >= arr.length || b >= arr.length) return;
-    [arr[a], arr[b]] = [arr[b], arr[a]];
-    [rot[a], rot[b]] = [rot[b], rot[a]];
-    this.collageImages = arr;
-    this.collageRotations = rot;
-    this.pushHistory();
+  swapImages(a: number, b: number) {
+    if (a === b || a < 0 || b < 0 || a >= this.collageImages.length || b >= this.collageImages.length) return;
+    const images = [...this.collageImages];
+    const rotations = [...this.collageRotations];
+    const transforms = this.collageTransforms.map((t) => ({ ...t }));
+    [images[a], images[b]] = [images[b], images[a]];
+    [rotations[a], rotations[b]] = [rotations[b], rotations[a]];
+    [transforms[a], transforms[b]] = [transforms[b], transforms[a]];
+    this.collageImages = images;
+    this.collageRotations = rotations;
+    this.collageTransforms = transforms;
+    this.pushHistory(true);
   }
 
-  shuffleCollageImages() {
+  moveImage(from: number, to: number) {
+    if (from === to || from < 0 || to < 0 || from >= this.collageImages.length) return;
+    const target = Math.min(to, this.collageImages.length - 1);
+    const images = [...this.collageImages];
+    const rotations = [...this.collageRotations];
+    const transforms = this.collageTransforms.map((t) => ({ ...t }));
+    const [img] = images.splice(from, 1);
+    const [rot] = rotations.splice(from, 1);
+    const [tr] = transforms.splice(from, 1);
+    images.splice(target, 0, img);
+    rotations.splice(target, 0, rot);
+    transforms.splice(target, 0, tr);
+    this.collageImages = images;
+    this.collageRotations = rotations;
+    this.collageTransforms = transforms;
+    this.selectedIndex = target;
+    this.pushHistory(true);
+  }
+
+  shuffleImages() {
     if (this.collageImages.length < 2) return;
-    const arr = [...this.collageImages];
-    const rot = [...this.collageRotations];
-    for (let i = arr.length - 1; i > 0; i--) {
+    const images = [...this.collageImages];
+    const rotations = [...this.collageRotations];
+    const transforms = this.collageTransforms.map((t) => ({ ...t }));
+    for (let i = images.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-      [rot[i], rot[j]] = [rot[j], rot[i]];
+      [images[i], images[j]] = [images[j], images[i]];
+      [rotations[i], rotations[j]] = [rotations[j], rotations[i]];
+      [transforms[i], transforms[j]] = [transforms[j], transforms[i]];
     }
-    this.collageImages = arr;
-    this.collageRotations = rot;
-    this.pushHistory();
+    this.collageImages = images;
+    this.collageRotations = rotations;
+    this.collageTransforms = transforms;
+    this.pushHistory(true);
   }
 
   setRotation(index: number, angle: number) {
     if (index < 0 || index >= this.collageImages.length) return;
     const rot = [...this.collageRotations];
-    while (rot.length < this.collageImages.length) rot.push(0);
     rot[index] = angle;
     this.collageRotations = rot;
   }
 
-  updateCollage<K extends keyof CollageSettings>(key: K, value: CollageSettings[K]) {
+  setTransform(index: number, patch: Partial<CellTransform>) {
+    if (index < 0 || index >= this.collageImages.length) return;
+    const transforms = this.collageTransforms.map((t) => ({ ...t }));
+    transforms[index] = { ...transforms[index], ...patch };
+    this.collageTransforms = transforms;
+  }
+
+  resetTransform(index: number) {
+    this.setTransform(index, defaultTransform());
+    this.pushHistory(true);
+  }
+
+  select(index: number | null) {
+    this.selectedIndex = index;
+    if (this.cropIndex !== null && this.cropIndex !== index) this.cropIndex = null;
+  }
+
+  toggleCrop(index: number | null) {
+    this.cropIndex = this.cropIndex === index ? null : index;
+    if (index !== null) this.selectedIndex = index;
+  }
+
+  // ---------- Collage settings ----------
+  updateCollage<K extends keyof CollageSettings>(key: K, value: CollageSettings[K], record = true) {
     this.collage = { ...this.collage, [key]: value };
-    if (key !== 'gap' && key !== 'borderWidth' && key !== 'borderRadius' && key !== 'shadowIntensity') {
-       this.pushHistory();
-    }
+    if (record) this.pushHistory(true);
   }
 
-  updateBackground<K extends keyof BackgroundSettings>(key: K, value: BackgroundSettings[K]) {
+  updateBackground<K extends keyof BackgroundSettings>(key: K, value: BackgroundSettings[K], record = true) {
     this.collage = {
       ...this.collage,
-      background: { ...this.collage.background, [key]: value }
+      background: { ...this.collage.background, [key]: value },
     };
-    this.pushHistory();
+    if (record) this.pushHistory(true);
   }
 
-  setBackgroundImage(file: File, path: string = '') {
-    if (this.collage.background.image?.thumbUrl) {
-      URL.revokeObjectURL(this.collage.background.image.thumbUrl);
-    }
-    const img: SelectedImage = { file, path, thumbUrl: URL.createObjectURL(file) };
+  setBackgroundImage(image: SelectedImage) {
     this.collage = {
       ...this.collage,
-      background: { ...this.collage.background, image: img, type: 'image' }
+      background: { ...this.collage.background, image, type: 'image' },
     };
-    this.pushHistory();
+    this.pushHistory(true);
   }
 
   clearBackgroundImage() {
-    if (this.collage.background.image?.thumbUrl) {
-      URL.revokeObjectURL(this.collage.background.image.thumbUrl);
-    }
     this.collage = {
       ...this.collage,
-      background: { ...this.collage.background, image: null, type: 'color' }
+      background: { ...this.collage.background, image: null, type: 'color' },
     };
-    this.pushHistory();
+    this.pushHistory(true);
   }
 
   applyStylePreset(id: string) {
-    const preset = STYLE_PRESETS.find(p => p.id === id);
+    const preset = STYLE_PRESETS.find((p) => p.id === id);
     if (!preset) return;
-
     this.collage = {
       ...this.collage,
       borderWidth: preset.borderWidth,
@@ -292,186 +386,197 @@ export class AppState {
       shadowIntensity: preset.shadowIntensity,
       gap: preset.gap,
     };
-    this.pushHistory();
+    this.pushHistory(true);
   }
 
   applyGridPreset(cols: number, rows: number) {
-    this.collage = { ...this.collage, columns: cols, rows: rows, layout: null, activeFigure: null };
-    this.pushHistory();
-  }
-
-  applyLayoutPreset(cells: Cell[], visualCols: number, visualRows: number) {
-    this.collage = { ...this.collage, columns: visualCols, rows: visualRows, layout: cells, activeFigure: null };
-    this.pushHistory();
-  }
-
-  applyFigure(kind: FigureKind, n: number, scale = this.collage.figureScale) {
-    let cells: Cell[];
-    let count = n;
-
-    switch (kind) {
-      case 'circle': cells = circleLayout(n, scale); break;
-      case 'ellipse': cells = ellipseLayout(n, scale); break;
-      case 'pyramid': cells = pyramidLayout(n, scale); break;
-      case 'hexagon': cells = hexagonLayout(scale); count = 7; break;
-      case 'honeycomb': cells = honeycombLayout(scale); count = 19; break;
-      case 'diamonds': cells = diamondsLayout(n, scale); break;
-      case 'stars': cells = starsLayout(n, scale); break;
-    }
-
     this.collage = {
       ...this.collage,
-      columns: 1, rows: 1, layout: cells,
-      activeFigure: kind, figurePhotoCount: count, figureScale: scale,
+      columns: cols,
+      rows,
+      layout: null,
+      activeFigure: null,
     };
-    this.pushHistory();
+    this.pushHistory(true);
   }
 
-  updateFigureCount(n: number) {
+  applyLayoutPreset(preset: LayoutPreset) {
+    this.collage = {
+      ...this.collage,
+      columns: preset.cols,
+      rows: preset.rows,
+      layout: preset.cells.map((cell) => ({ ...cell })),
+      activeFigure: null,
+    };
+    this.pushHistory(true);
+  }
+
+  applyFigure(kind: FigureKind, count: number, scale = this.collage.figureScale, record = true) {
+    const n = clampFigureCount(kind, count);
+    const cells = figureCells(kind, n, scale);
+    this.collage = {
+      ...this.collage,
+      columns: 1,
+      rows: 1,
+      layout: cells,
+      activeFigure: kind,
+      figurePhotoCount: cells.length,
+      figureScale: scale,
+    };
+    if (record) this.pushHistory(true);
+  }
+
+  updateFigureCount(count: number, record = true) {
     if (!this.collage.activeFigure) return;
-    if (this.collage.activeFigure === 'hexagon') return;
-    if (this.collage.activeFigure === 'honeycomb') return;
-    this.applyFigure(this.collage.activeFigure, n, this.collage.figureScale);
+    if (this.collage.activeFigure === 'hexagon' || this.collage.activeFigure === 'honeycomb') return;
+    this.applyFigure(this.collage.activeFigure, count, this.collage.figureScale, record);
   }
 
-  updateFigureScale(scale: number) {
+  updateFigureScale(scale: number, record = true) {
     if (!this.collage.activeFigure) return;
-    this.applyFigure(this.collage.activeFigure, this.collage.figurePhotoCount, scale);
+    this.applyFigure(this.collage.activeFigure, this.collage.figurePhotoCount, scale, record);
   }
-}
 
-// ---------- Генераторы фигур ----------
-function circleLayout(n: number, scale: number): Cell[] {
-  const R = 0.36;
-  const baseD = Math.min(0.30, (2 * Math.PI * R) / n * 0.92);
-  const d = baseD * scale;
-  const cells: Cell[] = [];
-  for (let i = 0; i < n; i++) {
-    const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
-    const cx = 0.5 + R * Math.cos(angle);
-    const cy = 0.5 + R * Math.sin(angle);
-    cells.push({ x: cx - d / 2, y: cy - d / 2, w: d, h: d, shape: 'circle' });
+  // ---------- Derived ----------
+  get cells(): Cell[] { return cellsForCollage(this.collage); }
+  get cellCount(): number { return this.cells.length; }
+  get extraImageCount(): number { return Math.max(0, this.collageImages.length - this.cellCount); }
+  get animatedImages(): SelectedImage[] {
+    this.gifVersion;
+    return this.collageImages.filter((image) => image.isGif && this.gifSources.has(image.id));
   }
-  return cells;
-}
-
-function ellipseLayout(n: number, scale: number): Cell[] {
-  const a = 0.40;
-  const b = 0.28;
-  const baseD = 0.26;
-  const h = ((a - b) * (a - b)) / ((a + b) * (a + b));
-  const perimeter = Math.PI * (a + b) * (1 + (3 * h) / (10 + Math.sqrt(4 - 3 * h)));
-  const baseCell = Math.min(baseD, (perimeter / n) * 0.9);
-  const d = baseCell * scale;
-  const cells: Cell[] = [];
-  for (let i = 0; i < n; i++) {
-    const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
-    const cx = 0.5 + a * Math.cos(angle);
-    const cy = 0.5 + b * Math.sin(angle);
-    cells.push({ x: cx - d / 2, y: cy - d / 2, w: d, h: d, shape: 'ellipse' });
-  }
-  return cells;
-}
-
-function pyramidLayout(n: number, scale: number): Cell[] {
-  const levels: number[] = [];
-  let remaining = n;
-  let level = 1;
-  while (remaining > 0 && level <= 6) {
-    const take = Math.min(level, remaining);
-    levels.push(take);
-    remaining -= take;
-    level++;
-  }
-  const maxLevel = Math.max(...levels);
-  const cellBase = (1 / maxLevel) * 0.92;
-  const d = cellBase * scale;
-  const cells: Cell[] = [];
-  const totalLevels = levels.length;
-  const totalH = totalLevels * d;
-  const startY = 0.5 - totalH / 2;
-  for (let li = 0; li < levels.length; li++) {
-    const count = levels[li];
-    const rowW = count * d;
-    const startX = 0.5 - rowW / 2;
-    const y = startY + li * d;
-    for (let i = 0; i < count; i++) {
-      const x = startX + i * d;
-      cells.push({ x, y, w: d, h: d, shape: 'circle' });
+  get animatedGifCount(): number {
+    this.gifVersion;
+    let count = 0;
+    for (const image of this.collageImages) {
+      if (image.isGif && this.gifSources.get(image.id)?.animated) count++;
     }
+    return count;
   }
-  return cells;
-}
-
-function hexagonLayout(scale: number): Cell[] {
-  const cells: Cell[] = [];
-  const R = 0.30;
-  const baseD = 0.28;
-  const d = baseD * scale;
-  cells.push({ x: 0.5 - d / 2, y: 0.5 - d / 2, w: d, h: d, shape: 'hexagon' });
-  for (let i = 0; i < 6; i++) {
-    const angle = (i / 6) * Math.PI * 2 - Math.PI / 2;
-    const cx = 0.5 + R * Math.cos(angle);
-    const cy = 0.5 + R * Math.sin(angle);
-    cells.push({ x: cx - d / 2, y: cy - d / 2, w: d, h: d, shape: 'hexagon' });
+  get maxGifReached(): boolean { return this.animatedGifCount >= 4; }
+  get selectedImage(): SelectedImage | null {
+    return this.selectedIndex !== null ? this.collageImages[this.selectedIndex] ?? null : null;
   }
-  return cells;
-}
-
-function honeycombLayout(scale: number): Cell[] {
-  const baseD = 0.22;
-  const d = baseD * scale;
-  const stepX = d * 0.87;
-  const stepY = d * 0.75;
-  const rowCounts = [3, 4, 5, 4, 3];
-  const totalRows = rowCounts.length;
-  const cells: Cell[] = [];
-  const centerY = 0.5;
-  for (let row = 0; row < totalRows; row++) {
-    const rowCount = rowCounts[row];
-    const rowW = rowCount * stepX;
-    const startX = 0.5 - rowW / 2 + stepX / 2;
-    for (let col = 0; col < rowCount; col++) {
-      const cx = startX + col * stepX;
-      const cy = centerY + (row - (totalRows - 1) / 2) * stepY;
-      cells.push({ x: cx - d / 2, y: cy - d / 2, w: d, h: d, shape: 'hexagon' });
+  get currentAspect(): number {
+    const map: Record<AspectRatio, number> = { '1:1': 1, '4:5': 4 / 5, '16:9': 16 / 9, '9:16': 9 / 16 };
+    return map[this.collage.aspectRatio] ?? 1;
+  }
+  get outputHeight(): number { return Math.round(this.collage.outputWidth / this.currentAspect); }
+  get maxGifDurationMs(): number {
+    this.gifVersion;
+    let max = 0;
+    for (const image of this.collageImages) {
+      const source = this.gifSources.get(image.id);
+      if (source?.animated) max = Math.max(max, source.totalDuration);
     }
+    return max;
   }
-  return cells;
-}
 
-function diamondsLayout(n: number, scale: number): Cell[] {
-  const size = Math.max(1, Math.floor(Math.sqrt(n)));
-  const step = 1 / size;
-  const d = step * 1.05 * scale;
-  const startX = 0.5 - (size * step) / 2 + step / 2;
-  const startY = 0.5 - (size * step) / 2 + step / 2;
-  const cells: Cell[] = [];
-  for (let row = 0; row < size; row++) {
-    for (let col = 0; col < size; col++) {
-      const cx = startX + col * step;
-      const cy = startY + row * step;
-      cells.push({ x: cx - d / 2, y: cy - d / 2, w: d, h: d, shape: 'diamond' });
-    }
-  }
-  return cells;
-}
+  // ---------- GIF ----------
+  async syncGifs() {
+    const seq = ++this.gifSyncSeq;
+    this.gifError = '';
+    const gifs = this.collageImages.filter((image) => image.isGif);
+    const keep = new Set(gifs.slice(0, 4).map((image) => image.id));
 
-function starsLayout(n: number, scale: number): Cell[] {
-  const size = Math.max(1, Math.floor(Math.sqrt(n)));
-  const step = 1 / size;
-  const d = step * 1.05 * scale;
-  const startX = 0.5 - (size * step) / 2 + step / 2;
-  const startY = 0.5 - (size * step) / 2 + step / 2;
-  const cells: Cell[] = [];
-  for (let row = 0; row < size; row++) {
-    for (let col = 0; col < size; col++) {
-      const cx = startX + col * step;
-      const cy = startY + row * step;
-      cells.push({ x: cx - d / 2, y: cy - d / 2, w: d, h: d, shape: 'star' });
+    for (const [id, source] of this.gifSources) {
+      if (!keep.has(id)) {
+        source.close();
+        this.gifSources.delete(id);
+      }
     }
+
+    for (const image of gifs.slice(0, 4)) {
+      if (this.gifSources.has(image.id)) continue;
+      try {
+        const source = await GifSource.create(image.file);
+        if (seq !== this.gifSyncSeq) {
+          source?.close();
+          return;
+        }
+        if (!this.collageImages.some((item) => item.id === image.id)) {
+          source?.close();
+          continue;
+        }
+        if (source) this.gifSources.set(image.id, source);
+        else this.gifError = 'unsupported';
+      } catch {
+        this.gifError = 'decode';
+      }
+    }
+
+    if (gifs.length > 4) this.gifError = 'limit';
+    this.gifVersion++;
   }
-  return cells;
+
+  setGifOption<K extends keyof GifOptions>(key: K, value: GifOptions[K], record = false) {
+    this.gifOptions = { ...this.gifOptions, [key]: value };
+    if (record) this.pushHistory(true);
+  }
+
+  // ---------- Project ----------
+  markSaved(savedAt = new Date()) {
+    this.dirty = false;
+    this.lastSavedAt = savedAt;
+  }
+
+  resetProject(name = 'Untitled collage') {
+    this.closeGifs();
+    this.collageImages = [];
+    this.collageRotations = [];
+    this.collageTransforms = [];
+    this.selectedIndex = null;
+    this.cropIndex = null;
+    this.collage = defaultCollage();
+    this.projectName = name;
+    this.projectPath = '';
+    this.history = [];
+    this.historyIndex = -1;
+    this.pushHistory(false);
+    this.dirty = false;
+    this.lastSavedAt = null;
+  }
+
+  closeGifs() {
+    this.gifSources.forEach((source) => source.close());
+    this.gifSources.clear();
+    this.gifVersion++;
+  }
+
+  // ---------- Toasts / confirm ----------
+  toast(message: string, type: ToastType = 'info', actionLabel?: string, action?: () => void) {
+    const id = ++this.toastSeq;
+    this.toasts = [...this.toasts, { id, message, type, actionLabel, action }];
+    setTimeout(() => this.dismissToast(id), action ? 7000 : 4200);
+  }
+
+  dismissToast(id: number) {
+    this.toasts = this.toasts.filter((toast) => toast.id !== id);
+  }
+
+  confirm(options: NonNullable<AppState['confirmState']>) {
+    this.confirmState = options;
+  }
+
+  closeConfirm() { this.confirmState = null; }
+
+  async runConfirm() {
+    const confirm = this.confirmState;
+    if (!confirm) return;
+    this.confirmState = null;
+    await confirm.onConfirm();
+  }
+
+  makeImage(file: File, path = '', name = file.name): SelectedImage {
+    return {
+      id: uid(),
+      file,
+      path,
+      name,
+      thumbUrl: URL.createObjectURL(file),
+      isGif: /gif/i.test(file.type) || /\.gif$/i.test(file.name),
+    };
+  }
 }
 
 const KEY = Symbol('app-state');

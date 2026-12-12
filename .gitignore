@@ -38,3 +38,6 @@ Thumbs.db
 .env
 .env.local
 .env.*.local
+
+# Release assets (built locally, uploaded to GitHub Releases)
+/dist/

@@ -1,4 +1,4 @@
-import type { PatternKind } from '$lib/state/appState.svelte.js';
+import type { PatternKind } from '$lib/render/types.js';
 
 // Размер одного тайла в пикселях (внутри SVG)
 const SIZE = 100;
