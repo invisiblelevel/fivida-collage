@@ -1,11 +1,31 @@
+import type { ParsedFrame } from 'gifuct-js';
+
+type FrameSource = VideoFrame | ImageBitmap;
+
+interface FallbackState {
+  frames: ParsedFrame[];
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  patchCanvas: HTMLCanvasElement;
+  patchCtx: CanvasRenderingContext2D;
+  currentIndex: number;
+  previousDisposal: number;
+  previousRect: { left: number; top: number; width: number; height: number } | null;
+  previousPixels: ImageData | null;
+}
+
 /**
- * Animated GIF decoding through WebCodecs ImageDecoder.
- * WebView2 (Chromium) supports it; on older runtimes we return null and the
- * app falls back to the first frame, with a clear message in the GIF panel.
+ * Animated GIF decoding.
+ *
+ * Chromium/WebView2 uses WebCodecs ImageDecoder. WebKitGTK (Linux) does not
+ * implement it, so we lazily fall back to gifuct-js: it parses patches and
+ * composites only the frames we actually need. That keeps Linux builds and
+ * older WebView2 runtimes usable without changing the rest of the renderer.
  */
 export class GifSource {
   file: File;
   decoder: ImageDecoder | null = null;
+  fallback: FallbackState | null = null;
   data: ArrayBuffer | null = null;
   frameCount = 0;
   durations: number[] = [];
@@ -19,19 +39,22 @@ export class GifSource {
   }
 
   static async create(file: File): Promise<GifSource | null> {
-    if (typeof ImageDecoder === 'undefined') return null;
+    const source = new GifSource(file);
+    const forceFallback = typeof location !== 'undefined'
+      && new URLSearchParams(location.search).get('gif-fallback') === '1';
     try {
-      const supported = await ImageDecoder.isTypeSupported('image/gif');
-      if (!supported) return null;
-      const source = new GifSource(file);
-      await source.init();
+      if (!forceFallback && typeof ImageDecoder !== 'undefined' && await ImageDecoder.isTypeSupported('image/gif')) {
+        await source.initImageDecoder();
+      } else {
+        await source.initFallback();
+      }
       return source;
     } catch {
       return null;
     }
   }
 
-  private async init() {
+  private async initImageDecoder() {
     this.data = await this.file.arrayBuffer();
     this.decoder = new ImageDecoder({
       data: this.data,
@@ -62,6 +85,39 @@ export class GifSource {
     if (this.totalDuration <= 0) this.totalDuration = 100;
   }
 
+  private async initFallback() {
+    this.data = await this.file.arrayBuffer();
+    const { parseGIF, decompressFrames } = await import('gifuct-js');
+    const gif = parseGIF(this.data);
+    this.width = gif.lsd.width;
+    this.height = gif.lsd.height;
+    const frames = decompressFrames(gif, true).slice(0, 160);
+    this.frameCount = frames.length;
+    this.animated = this.frameCount > 1;
+    this.durations = frames.map((frame) => Math.max(20, Math.min(2000, frame.delay || 100)));
+    this.totalDuration = this.durations.reduce((sum, value) => sum + value, 0) || 100;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = this.width;
+    canvas.height = this.height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('No 2D context for GIF fallback');
+    const patchCanvas = document.createElement('canvas');
+    const patchCtx = patchCanvas.getContext('2d');
+    if (!patchCtx) throw new Error('No 2D context for GIF patch');
+    this.fallback = {
+      frames,
+      canvas,
+      ctx,
+      patchCanvas,
+      patchCtx,
+      currentIndex: -1,
+      previousDisposal: 0,
+      previousRect: null,
+      previousPixels: null,
+    };
+  }
+
   frameIndexAt(timeMs: number): number {
     if (this.durations.length === 0) return 0;
     const t = ((timeMs % this.totalDuration) + this.totalDuration) % this.totalDuration;
@@ -73,20 +129,78 @@ export class GifSource {
     return this.durations.length - 1;
   }
 
-  async frameAt(timeMs: number): Promise<VideoFrame | null> {
-    if (!this.animated || !this.decoder) return null;
-    try {
-      const index = this.frameIndexAt(timeMs);
-      const { image } = await this.decoder.decode({ frameIndex: index, completeFramesOnly: true });
-      return image;
-    } catch {
-      return null;
+  async frameAt(timeMs: number): Promise<FrameSource | null> {
+    if (!this.animated) return null;
+    if (this.decoder) {
+      try {
+        const index = this.frameIndexAt(timeMs);
+        const { image } = await this.decoder.decode({ frameIndex: index, completeFramesOnly: true });
+        return image;
+      } catch {
+        return null;
+      }
     }
+    if (this.fallback) {
+      return this.fallbackFrameAt(this.frameIndexAt(timeMs));
+    }
+    return null;
+  }
+
+  private async fallbackFrameAt(target: number): Promise<ImageBitmap | null> {
+    const state = this.fallback;
+    if (!state) return null;
+    if (target < state.currentIndex) {
+      state.ctx.clearRect(0, 0, this.width, this.height);
+      state.currentIndex = -1;
+      state.previousDisposal = 0;
+      state.previousRect = null;
+      state.previousPixels = null;
+    }
+    while (state.currentIndex < target) {
+      const next = state.currentIndex + 1;
+      const frame = state.frames[next];
+      if (!frame) break;
+
+      if (state.previousDisposal === 2 && state.previousRect) {
+        state.ctx.clearRect(
+          state.previousRect.left,
+          state.previousRect.top,
+          state.previousRect.width,
+          state.previousRect.height,
+        );
+      } else if (state.previousDisposal === 3 && state.previousRect && state.previousPixels) {
+        state.ctx.putImageData(state.previousPixels, state.previousRect.left, state.previousRect.top);
+      }
+
+      const { left, top, width, height } = frame.dims;
+      if (width <= 0 || height <= 0) {
+        state.currentIndex = next;
+        continue;
+      }
+
+      // Save the area for disposal method 3 (restore to previous).
+      state.previousPixels = state.ctx.getImageData(left, top, width, height);
+      state.patchCanvas.width = width;
+      state.patchCanvas.height = height;
+      state.patchCtx.putImageData(new ImageData(frame.patch as Uint8ClampedArray<ArrayBuffer>, width, height), 0, 0);
+      state.ctx.drawImage(state.patchCanvas, left, top);
+
+      state.previousRect = { left, top, width, height };
+      state.previousDisposal = frame.disposalType;
+      state.currentIndex = next;
+    }
+    return createImageBitmap(state.canvas);
   }
 
   close() {
     try { this.decoder?.close(); } catch { /* already closed */ }
     this.decoder = null;
     this.data = null;
+    if (this.fallback) {
+      this.fallback.frames = [];
+      this.fallback.canvas.width = 1;
+      this.fallback.canvas.height = 1;
+      this.fallback = null;
+    }
   }
 }

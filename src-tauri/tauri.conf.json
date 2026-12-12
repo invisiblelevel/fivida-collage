@@ -41,7 +41,8 @@
       "nsis": {
         "languages": ["English", "Russian", "SimpChinese"],
         "displayLanguageSelector": true,
-        "installMode": "currentUser"
+        "installMode": "perMachine",
+        "installerHooks": "nsis/hooks.nsh"
       }
     }
   }

@@ -130,7 +130,7 @@ async function getPatternTile(bg: BackgroundSettings, W: number): Promise<HTMLCa
 }
 
 function sourceSize(source: CanvasImageSource): { width: number; height: number } {
-  if (source instanceof VideoFrame) {
+  if (typeof VideoFrame !== 'undefined' && source instanceof VideoFrame) {
     return { width: source.displayWidth, height: source.displayHeight };
   }
   if (source instanceof ImageBitmap) {
@@ -398,7 +398,7 @@ export async function renderFrame(
     if (!image) continue;
 
     let source: CanvasImageSource | null = null;
-    let gifFrame: VideoFrame | null = null;
+    let gifFrame: VideoFrame | ImageBitmap | null = null;
     const gifSource = options.gifSources?.get(image.id);
     if (options.animateGif && gifSource?.animated) {
       gifFrame = await gifSource.frameAt(options.timeMs ?? 0);
