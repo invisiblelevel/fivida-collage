@@ -175,4 +175,5 @@ jobs:
           APK=$(find src-tauri/gen/android/app/build/outputs/apk -path '*release*' -name '*unsigned.apk' | head -1)
           "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out release-assets/Fivida-Collage-2.1.0-android-arm64.apk "$APK"
           "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --verbose release-assets/Fivida-Collage-2.1.0-android-arm64.apk
+          rm -f release-assets/*.idsig
           gh release upload "$TAG" release-assets/* --clobber
