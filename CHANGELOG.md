@@ -2,6 +2,24 @@
 
 All notable changes to Fivida Collage are documented here.
 
+## 2.1.0 — 2026-12-18 (draft for review)
+
+### Added
+
+- **Text on collages** — six bundled fonts, multiline text, colour, outline, background, padding, alignment, shadow, opacity, rotation and size. Text is stored in `.fivida` projects and included in every export, including animated GIF.
+- **118 offline stickers** — a curated Twemoji pack in 7 categories, with size, rotation, opacity and layer order; attribution included.
+- **Freeform board** — switch the Layout panel from Grid to Freeform, drag photos anywhere, resize and rotate them with handles or pinch gestures, overlap them and change their z-order. Positions are saved in projects and rendered by the shared export pipeline.
+- **HEIC/HEIF import** — iPhone photos are converted locally to JPEG before decoding; works for photos, backgrounds and project reloads.
+- **Android arm64 build** — Tauri Android project, mobile-first portrait/landscape layout, bottom inspector, touch-sized controls and pinch/rotate gestures. A debug-signed APK is attached to the v2.1.0 draft for testing.
+- **macOS universal DMG** — Apple Silicon + Intel build job in GitHub Actions (ad-hoc signed, not notarized).
+- **Unified release workflow** — `.github/workflows/release.yml` builds Windows light/offline, Linux AppImage/deb, macOS DMG and Android APK, uploads everything to a **draft** GitHub release. Nothing is published automatically.
+
+### Changed
+
+- Version bumped to **2.1.0**.
+- Project file format version 3 stores freeform positions, text items and stickers; older projects still load.
+- New responsive mobile breakpoint, touch-friendly toolbar/handles and a bottom-sheet inspector.
+
 ## 2.0.0 — 2026-12-12 (release assets refreshed)
 
 ### Added

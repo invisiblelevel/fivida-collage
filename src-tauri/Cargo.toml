@@ -1,7 +1,7 @@
 [package]
 name = "tauri-app"
-version = "2.0.0"
-description = "Fivida Collage - offline photo collage maker for Windows and Linux"
+version = "2.1.0"
+description = "Fivida Collage - offline photo collage maker for Windows, Linux, macOS and Android"
 authors = ["INV.LVL"]
 edition = "2021"
 

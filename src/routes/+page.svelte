@@ -29,7 +29,7 @@
 
 <svelte:head>
   <title>{app.projectName ? `${app.projectName} — Fivida Collage` : 'Fivida Collage'}</title>
-  <meta name="description" content="Offline photo collage maker for Windows. No uploads, no account, no watermark." />
+  <meta name="description" content="Offline photo collage maker for Windows, Linux, macOS and Android. Text, stickers, freeform, HEIC and GIF. No uploads, no account, no watermark." />
 </svelte:head>
 
 <div class="app-shell">
@@ -58,12 +58,12 @@
 <Toasts />
 
 <style>
-  .app-shell { height: 100vh; width: 100vw; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
+  .app-shell { height: 100vh; height: 100dvh; width: 100vw; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
   .workspace { flex: 1; min-height: 0; display: flex; min-width: 0; }
   .stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
   @media (max-width: 760px) {
     .workspace { flex-direction: column; }
-    .stage { min-height: 55vh; }
-    :global(.inspector) { width: 100%; height: 45vh; border-left: 0; border-top: 1px solid var(--border); }
+    .stage { flex: 1; min-height: 0; }
+    :global(.inspector) { width: 100%; height: min(42dvh, 360px); border-left: 0; border-top: 1px solid var(--border); }
   }
 </style>

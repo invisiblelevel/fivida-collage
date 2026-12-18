@@ -117,6 +117,30 @@
     />
   </section>
 
+  <section class="mode-section">
+    <div class="section-label"><span>{tr('layout.mode')}</span></div>
+    <Segmented
+      value={app.collage.layoutMode}
+      options={[
+        { value: 'structured', label: tr('layout.modeStructured') },
+        { value: 'freeform', label: tr('layout.modeFreeform') },
+      ]}
+      accent
+      onselect={(value) => app.setLayoutMode(value as 'structured' | 'freeform')}
+    />
+    {#if app.collage.layoutMode === 'freeform'}
+      <p class="hint freeform-hint">{tr('layout.freeformHint')}</p>
+      <div class="freeform-actions">
+        {#if app.selectedIndex !== null}
+          <button class="mini-btn" onclick={() => app.bringFreeformForward(app.selectedIndex!)}>{tr('elements.bringForward')}</button>
+          <button class="mini-btn" onclick={() => app.sendFreeformBackward(app.selectedIndex!)}>{tr('elements.sendBackward')}</button>
+        {/if}
+        <button class="mini-btn reset" onclick={() => app.resetFreeform()}>{tr('layout.resetFreeform')}</button>
+      </div>
+    {/if}
+  </section>
+
+  {#if app.collage.layoutMode === 'structured'}
   <section>
     <div class="section-label">
       <span>{tr('layout.library')}</span>
@@ -207,12 +231,15 @@
       <p class="hint">{tr('layout.figureHint')}</p>
     </section>
   {/if}
+  {/if}
 
+  {#if app.collage.layoutMode === 'structured'}
   <section>
     <div class="section-label">{tr('layout.spacing')}</div>
     <Slider label={tr('layout.gap')} value={app.collage.gap} min={0} max={48} display={`${app.collage.gap} px`} oninput={setGap} onchange={commitGap} />
     <Slider label={tr('layout.padding')} value={app.collage.padding} min={0} max={48} display={`${app.collage.padding} px`} oninput={setPadding} onchange={commitPadding} />
   </section>
+  {/if}
 
   {#if app.selectedIndex !== null && selectedTransform}
     <section>
@@ -295,6 +322,11 @@
     background: var(--surface); color: var(--text-2); font-size: 11px; font-weight: 500;
   }
   .shuffle-btn:hover:not(:disabled) { border-color: var(--accent-line); color: var(--accent); background: var(--accent-soft); }
+  .freeform-hint { padding: 8px 9px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border-soft); }
+  .freeform-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+  .mini-btn { flex: 1; min-width: 70px; height: 29px; padding: 0 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); font-size: 9.5px; }
+  .mini-btn:hover { border-color: var(--accent-line); color: var(--accent); }
+  .mini-btn.reset { flex-basis: 100%; }
   @media (max-width: 900px) {
     .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }

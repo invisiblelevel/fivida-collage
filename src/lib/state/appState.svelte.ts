@@ -16,9 +16,15 @@ import type {
   CollageSection,
   CollageSettings,
   FigureKind,
+  FreeformItem,
   GifOptions,
   HistorySnapshot,
+  ObjectRef,
   SelectedImage,
+  StickerItem,
+  TextAlign,
+  TextFontId,
+  TextItem,
   Toast,
   ToastType,
 } from '$lib/render/types.js';
@@ -80,6 +86,10 @@ export class AppState {
   collageTransforms = $state<CellTransform[]>([]);
   selectedIndex = $state<number | null>(null);
   cropIndex = $state<number | null>(null);
+  freeformItems = $state<FreeformItem[]>([]);
+  textItems = $state<TextItem[]>([]);
+  stickerItems = $state<StickerItem[]>([]);
+  selectedObject = $state<ObjectRef | null>(null);
 
   collage = $state<CollageSettings>(defaultCollage());
 
@@ -114,6 +124,9 @@ export class AppState {
       images: [...this.collageImages],
       rotations: [...this.collageRotations],
       transforms: this.collageTransforms.map((t) => ({ ...t })),
+      freeform: this.freeformItems.map((item) => ({ ...item })),
+      texts: this.textItems.map((item) => ({ ...item })),
+      stickers: this.stickerItems.map((item) => ({ ...item })),
       projectName: this.projectName,
     };
     this.history.push(snapshot);
@@ -149,9 +162,14 @@ export class AppState {
     this.collageImages = [...snap.images];
     this.collageRotations = [...snap.rotations];
     this.collageTransforms = snap.transforms.map((t) => ({ ...t }));
+    this.freeformItems = snap.freeform.map((item) => ({ ...item }));
+    this.textItems = snap.texts.map((item) => ({ ...item }));
+    this.stickerItems = snap.stickers.map((item) => ({ ...item }));
     this.projectName = snap.projectName;
     this.selectedIndex = null;
     this.cropIndex = null;
+    this.selectedObject = null;
+    if (this.collage.layoutMode === 'freeform') this.ensureFreeformItems();
     this.dirty = true;
     this.syncGifs();
   }
@@ -215,7 +233,9 @@ export class AppState {
     this.collageImages = [...this.collageImages, ...images];
     this.collageRotations = [...this.collageRotations, ...images.map(() => 0)];
     this.collageTransforms = [...this.collageTransforms, ...images.map(defaultTransform)];
+    if (this.collage.layoutMode === 'freeform') this.ensureFreeformItems();
     this.selectedIndex = start;
+    this.selectedObject = null;
     this.pushHistory(true);
     this.syncGifs();
   }
@@ -226,6 +246,9 @@ export class AppState {
     this.collageImages = this.collageImages.filter((_, i) => i !== index);
     this.collageRotations = this.collageRotations.filter((_, i) => i !== index);
     this.collageTransforms = this.collageTransforms.filter((_, i) => i !== index);
+    if (this.freeformItems.length > index) {
+      this.freeformItems = this.freeformItems.filter((_, i) => i !== index);
+    }
     if (this.selectedIndex === index) this.selectedIndex = this.collageImages.length ? Math.min(index, this.collageImages.length - 1) : null;
     else if (this.selectedIndex !== null && this.selectedIndex > index) this.selectedIndex--;
     if (this.cropIndex === index) this.cropIndex = null;
@@ -260,8 +283,10 @@ export class AppState {
     this.collageImages = [];
     this.collageRotations = [];
     this.collageTransforms = [];
+    this.freeformItems = [];
     this.selectedIndex = null;
     this.cropIndex = null;
+    this.selectedObject = null;
     this.pushHistory(true);
   }
 
@@ -270,12 +295,15 @@ export class AppState {
     const images = [...this.collageImages];
     const rotations = [...this.collageRotations];
     const transforms = this.collageTransforms.map((t) => ({ ...t }));
+    const freeform = this.freeformItems.map((item) => ({ ...item }));
     [images[a], images[b]] = [images[b], images[a]];
     [rotations[a], rotations[b]] = [rotations[b], rotations[a]];
     [transforms[a], transforms[b]] = [transforms[b], transforms[a]];
+    if (freeform.length > Math.max(a, b)) [freeform[a], freeform[b]] = [freeform[b], freeform[a]];
     this.collageImages = images;
     this.collageRotations = rotations;
     this.collageTransforms = transforms;
+    this.freeformItems = freeform;
     this.pushHistory(true);
   }
 
@@ -285,15 +313,21 @@ export class AppState {
     const images = [...this.collageImages];
     const rotations = [...this.collageRotations];
     const transforms = this.collageTransforms.map((t) => ({ ...t }));
+    const freeform = this.freeformItems.map((item) => ({ ...item }));
     const [img] = images.splice(from, 1);
     const [rot] = rotations.splice(from, 1);
     const [tr] = transforms.splice(from, 1);
     images.splice(target, 0, img);
     rotations.splice(target, 0, rot);
     transforms.splice(target, 0, tr);
+    if (freeform[from]) {
+      const [ff] = freeform.splice(from, 1);
+      freeform.splice(target, 0, ff);
+    }
     this.collageImages = images;
     this.collageRotations = rotations;
     this.collageTransforms = transforms;
+    this.freeformItems = freeform;
     this.selectedIndex = target;
     this.pushHistory(true);
   }
@@ -336,12 +370,236 @@ export class AppState {
 
   select(index: number | null) {
     this.selectedIndex = index;
+    if (index !== null) this.selectedObject = null;
     if (this.cropIndex !== null && this.cropIndex !== index) this.cropIndex = null;
   }
 
   toggleCrop(index: number | null) {
     this.cropIndex = this.cropIndex === index ? null : index;
     if (index !== null) this.selectedIndex = index;
+  }
+
+  // ---------- Freeform board ----------
+  private defaultFreeformItem(index: number): FreeformItem {
+    const offset = (index % 7) * 0.045;
+    const w = 0.48;
+    const h = Math.min(0.72, w / this.currentAspect);
+    return {
+      x: Math.min(0.46, 0.12 + offset),
+      y: Math.min(0.5, 0.12 + offset),
+      w,
+      h,
+      z: index,
+    };
+  }
+
+  /** Keep freeform rectangles aligned with the image list. Seeded from the grid on first use. */
+  ensureFreeformItems() {
+    const count = this.collageImages.length;
+    if (count === 0) {
+      if (this.freeformItems.length) this.freeformItems = [];
+      return;
+    }
+    const hadItems = this.freeformItems.length > 0;
+    const cells = hadItems ? [] : this.cells;
+    const next = this.freeformItems.slice(0, count).map((item) => ({ ...item }));
+    for (let i = next.length; i < count; i++) {
+      const cell = cells[i];
+      next.push(cell
+        ? { x: cell.x, y: cell.y, w: cell.w, h: cell.h, z: i }
+        : this.defaultFreeformItem(i));
+    }
+    this.freeformItems = next;
+  }
+
+  setLayoutMode(mode: 'structured' | 'freeform') {
+    if (this.collage.layoutMode === mode) return;
+    if (mode === 'freeform') this.ensureFreeformItems();
+    this.collage = { ...this.collage, layoutMode: mode };
+    this.selectedObject = null;
+    this.cropIndex = null;
+    this.pushHistory(true);
+  }
+
+  updateFreeformItem(index: number, patch: Partial<FreeformItem>, record = false) {
+    const current = this.freeformItems[index];
+    if (!current) return;
+    const next = this.freeformItems.map((item) => ({ ...item }));
+    next[index] = { ...next[index], ...patch };
+    this.freeformItems = next;
+    if (record) this.pushHistory(true);
+  }
+
+  resetFreeform() {
+    const cells = this.cells;
+    this.freeformItems = this.collageImages.map((_, index) => {
+      const cell = cells[index];
+      return cell
+        ? { x: cell.x, y: cell.y, w: cell.w, h: cell.h, z: index }
+        : this.defaultFreeformItem(index);
+    });
+    this.pushHistory(true);
+  }
+
+  bringFreeformForward(index: number) {
+    const item = this.freeformItems[index];
+    if (!item) return;
+    const maxZ = Math.max(...this.freeformItems.map((entry) => entry.z));
+    this.updateFreeformItem(index, { z: maxZ + 1 }, true);
+  }
+
+  sendFreeformBackward(index: number) {
+    const item = this.freeformItems[index];
+    if (!item) return;
+    const minZ = Math.min(...this.freeformItems.map((entry) => entry.z));
+    this.updateFreeformItem(index, { z: minZ - 1 }, true);
+  }
+
+  // ---------- Text & stickers ----------
+  addText(text = 'Your text'): string {
+    const id = uid();
+    const offset = (this.textItems.length % 6) * 0.04;
+    this.textItems = [...this.textItems, {
+      id,
+      text,
+      x: 0.5,
+      y: Math.min(0.7, 0.32 + offset),
+      size: 72,
+      font: 'inter',
+      color: '#ffffff',
+      strokeColor: '#111111',
+      strokeWidth: 4,
+      background: 'transparent',
+      padding: 12,
+      rotation: 0,
+      opacity: 1,
+      align: 'center',
+      bold: true,
+      italic: false,
+      shadow: false,
+    }];
+    this.selectObject('text', id);
+    this.pushHistory(true);
+    return id;
+  }
+
+  updateText(id: string, patch: Partial<TextItem>, record = false) {
+    const index = this.textItems.findIndex((item) => item.id === id);
+    if (index < 0) return;
+    const next = this.textItems.map((item) => ({ ...item }));
+    next[index] = { ...next[index], ...patch };
+    this.textItems = next;
+    if (record) this.pushHistory(true);
+  }
+
+  removeText(id: string) {
+    this.textItems = this.textItems.filter((item) => item.id !== id);
+    if (this.selectedObject?.kind === 'text' && this.selectedObject.id === id) this.selectedObject = null;
+    this.pushHistory(true);
+  }
+
+  duplicateText(id: string) {
+    const source = this.textItems.find((item) => item.id === id);
+    if (!source) return;
+    const copy = { ...source, id: uid(), x: Math.min(0.95, source.x + 0.04), y: Math.min(0.95, source.y + 0.04) };
+    this.textItems = [...this.textItems, copy];
+    this.selectObject('text', copy.id);
+    this.pushHistory(true);
+  }
+
+  addSticker(sticker: string): string {
+    const id = uid();
+    const offset = (this.stickerItems.length % 6) * 0.035;
+    this.stickerItems = [...this.stickerItems, {
+      id,
+      sticker,
+      x: 0.5 + offset,
+      y: 0.5 + offset,
+      size: 180,
+      rotation: 0,
+      opacity: 1,
+    }];
+    this.selectObject('sticker', id);
+    this.pushHistory(true);
+    return id;
+  }
+
+  updateSticker(id: string, patch: Partial<StickerItem>, record = false) {
+    const index = this.stickerItems.findIndex((item) => item.id === id);
+    if (index < 0) return;
+    const next = this.stickerItems.map((item) => ({ ...item }));
+    next[index] = { ...next[index], ...patch };
+    this.stickerItems = next;
+    if (record) this.pushHistory(true);
+  }
+
+  removeSticker(id: string) {
+    this.stickerItems = this.stickerItems.filter((item) => item.id !== id);
+    if (this.selectedObject?.kind === 'sticker' && this.selectedObject.id === id) this.selectedObject = null;
+    this.pushHistory(true);
+  }
+
+  duplicateSticker(id: string) {
+    const source = this.stickerItems.find((item) => item.id === id);
+    if (!source) return;
+    const copy = { ...source, id: uid(), x: Math.min(0.95, source.x + 0.04), y: Math.min(0.95, source.y + 0.04) };
+    this.stickerItems = [...this.stickerItems, copy];
+    this.selectObject('sticker', copy.id);
+    this.pushHistory(true);
+  }
+
+  selectObject(kind: 'text' | 'sticker', id: string) {
+    this.selectedObject = { kind, id };
+    this.selectedIndex = null;
+    this.cropIndex = null;
+  }
+
+  clearObjectSelection() {
+    this.selectedObject = null;
+  }
+
+  bringElementForward(kind: 'text' | 'sticker', id: string) {
+    if (kind === 'text') {
+      const index = this.textItems.findIndex((item) => item.id === id);
+      if (index < 0 || index === this.textItems.length - 1) return;
+      const next = [...this.textItems];
+      [next[index], next[index + 1]] = [next[index + 1], next[index]];
+      this.textItems = next;
+    } else {
+      const index = this.stickerItems.findIndex((item) => item.id === id);
+      if (index < 0 || index === this.stickerItems.length - 1) return;
+      const next = [...this.stickerItems];
+      [next[index], next[index + 1]] = [next[index + 1], next[index]];
+      this.stickerItems = next;
+    }
+    this.pushHistory(true);
+  }
+
+  sendElementBackward(kind: 'text' | 'sticker', id: string) {
+    if (kind === 'text') {
+      const index = this.textItems.findIndex((item) => item.id === id);
+      if (index <= 0) return;
+      const next = [...this.textItems];
+      [next[index], next[index - 1]] = [next[index - 1], next[index]];
+      this.textItems = next;
+    } else {
+      const index = this.stickerItems.findIndex((item) => item.id === id);
+      if (index <= 0) return;
+      const next = [...this.stickerItems];
+      [next[index], next[index - 1]] = [next[index - 1], next[index]];
+      this.stickerItems = next;
+    }
+    this.pushHistory(true);
+  }
+
+  get selectedText(): TextItem | null {
+    if (this.selectedObject?.kind !== 'text') return null;
+    return this.textItems.find((item) => item.id === this.selectedObject!.id) ?? null;
+  }
+
+  get selectedSticker(): StickerItem | null {
+    if (this.selectedObject?.kind !== 'sticker') return null;
+    return this.stickerItems.find((item) => item.id === this.selectedObject!.id) ?? null;
   }
 
   // ---------- Collage settings ----------
@@ -391,6 +649,7 @@ export class AppState {
   applyGridPreset(cols: number, rows: number) {
     this.collage = {
       ...this.collage,
+      layoutMode: 'structured',
       columns: cols,
       rows,
       layout: null,
@@ -402,6 +661,7 @@ export class AppState {
   applyLayoutPreset(preset: LayoutPreset) {
     this.collage = {
       ...this.collage,
+      layoutMode: 'structured',
       columns: preset.cols,
       rows: preset.rows,
       layout: preset.cells.map((cell) => ({ ...cell })),
@@ -415,6 +675,7 @@ export class AppState {
     const cells = figureCells(kind, n, scale);
     this.collage = {
       ...this.collage,
+      layoutMode: 'structured',
       columns: 1,
       rows: 1,
       layout: cells,
@@ -438,8 +699,8 @@ export class AppState {
 
   // ---------- Derived ----------
   get cells(): Cell[] { return cellsForCollage(this.collage); }
-  get cellCount(): number { return this.cells.length; }
-  get extraImageCount(): number { return Math.max(0, this.collageImages.length - this.cellCount); }
+  get cellCount(): number { return this.collage.layoutMode === 'freeform' ? this.collageImages.length : this.cells.length; }
+  get extraImageCount(): number { return this.collage.layoutMode === 'freeform' ? 0 : Math.max(0, this.collageImages.length - this.cellCount); }
   get animatedImages(): SelectedImage[] {
     this.gifVersion;
     return this.collageImages.filter((image) => image.isGif && this.gifSources.has(image.id));
@@ -526,6 +787,10 @@ export class AppState {
     this.collageTransforms = [];
     this.selectedIndex = null;
     this.cropIndex = null;
+    this.freeformItems = [];
+    this.textItems = [];
+    this.stickerItems = [];
+    this.selectedObject = null;
     this.collage = defaultCollage();
     this.projectName = name;
     this.projectPath = '';

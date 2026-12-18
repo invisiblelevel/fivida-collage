@@ -15,6 +15,7 @@ export function defaultBackground(): BackgroundSettings {
 
 export function defaultCollage(): CollageSettings {
   return {
+    layoutMode: 'structured',
     columns: 2,
     rows: 2,
     gap: 12,

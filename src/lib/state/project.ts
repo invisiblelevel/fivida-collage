@@ -1,10 +1,18 @@
 import type { AppState } from '$lib/state/appState.svelte.js';
-import type { CellTransform, CollageSettings, GifOptions } from '$lib/render/types.js';
+import type {
+  CellTransform,
+  CollageSettings,
+  FreeformItem,
+  GifOptions,
+  StickerItem,
+  TextItem,
+} from '$lib/render/types.js';
 import { defaultBackground, defaultCollage } from '$lib/render/defaults.js';
 import { isTauri, readPathAsFile, saveBytes, textToBytes, pickProjectFile, dateStamp, safeFileName } from '$lib/platform.js';
 import { t } from '$lib/i18n/index.js';
+import { convertHeicIfNeeded } from '$lib/heic.js';
 
-export const PROJECT_VERSION = 2;
+export const PROJECT_VERSION = 3;
 const AUTOSAVE_KEY = 'fivida.autosave.v2';
 
 export interface ProjectImageRef {
@@ -21,6 +29,9 @@ export interface ProjectFile {
   images: ProjectImageRef[];
   rotations: number[];
   transforms: CellTransform[];
+  freeform: FreeformItem[];
+  texts: TextItem[];
+  stickers: StickerItem[];
   gifOptions: GifOptions;
   savedAt: string;
 }
@@ -46,6 +57,9 @@ export function projectFromState(app: AppState): ProjectFile {
     images: refsFrom(app),
     rotations: [...app.collageRotations],
     transforms: app.collageTransforms.map((transform) => ({ ...transform })),
+    freeform: app.freeformItems.map((item) => ({ ...item })),
+    texts: app.textItems.map((item) => ({ ...item })),
+    stickers: app.stickerItems.map((item) => ({ ...item })),
     gifOptions: { ...app.gifOptions },
     savedAt: new Date().toISOString(),
   };
@@ -61,6 +75,7 @@ function mergeCollage(raw: Partial<CollageSettings> | null | undefined): Collage
     ...raw,
     background,
     layout: raw.layout ? raw.layout.map((cell) => ({ ...cell })) : null,
+    layoutMode: raw.layoutMode === 'freeform' ? 'freeform' : 'structured',
   };
 }
 
@@ -78,6 +93,9 @@ export function parseProject(text: string): ProjectFile | null {
       images: Array.isArray(data.images) ? data.images : [],
       rotations: Array.isArray(data.rotations) ? data.rotations : [],
       transforms: Array.isArray(data.transforms) ? data.transforms : [],
+      freeform: Array.isArray(data.freeform) ? data.freeform : [],
+      texts: Array.isArray(data.texts) ? data.texts : [],
+      stickers: Array.isArray(data.stickers) ? data.stickers : [],
       gifOptions: data.gifOptions ?? { width: 768, fps: 12, durationMs: 4000 },
       name: data.name || 'Untitled collage',
     };
@@ -101,13 +119,13 @@ export async function applyProject(app: AppState, project: ProjectFile): Promise
       missing++;
       continue;
     }
-    images.push(app.makeImage(file, ref.path, ref.name || file.name));
+    images.push(app.makeImage(await convertHeicIfNeeded(file), ref.path, ref.name || file.name));
   }
 
   let background = null;
   if (project.backgroundImage?.path) {
     const file = await fileForRef(project.backgroundImage);
-    if (file) background = app.makeImage(file, project.backgroundImage.path, project.backgroundImage.name || file.name);
+    if (file) background = app.makeImage(await convertHeicIfNeeded(file), project.backgroundImage.path, project.backgroundImage.name || file.name);
     else missing++;
   }
 
@@ -119,14 +137,25 @@ export async function applyProject(app: AppState, project: ProjectFile): Promise
     offsetX: Number(project.transforms[index]?.offsetX ?? 0),
     offsetY: Number(project.transforms[index]?.offsetY ?? 0),
   }));
+  app.freeformItems = images.flatMap((_, index) => {
+    const item = project.freeform?.[index];
+    if (item) return [{ ...item }];
+    return project.collage.layoutMode === 'freeform'
+      ? [{ x: 0.12 + (index % 6) * 0.06, y: 0.15 + (index % 6) * 0.06, w: 0.48, h: 0.48, z: index }]
+      : [];
+  });
+  app.textItems = (project.texts ?? []).map((item) => ({ ...item }));
+  app.stickerItems = (project.stickers ?? []).map((item) => ({ ...item }));
   app.selectedIndex = images.length ? 0 : null;
   app.cropIndex = null;
+  app.selectedObject = null;
   const collage = mergeCollage(project.collage);
   if (background) {
     collage.background.image = background;
     collage.background.type = 'image';
   }
   app.collage = collage;
+  if (collage.layoutMode === 'freeform') app.ensureFreeformItems();
   app.gifOptions = {
     width: Number(project.gifOptions?.width ?? 768),
     fps: Number(project.gifOptions?.fps ?? 12),

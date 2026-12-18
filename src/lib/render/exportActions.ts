@@ -10,6 +10,9 @@ export function renderInputFrom(app: AppState): RenderInput {
     images: [...app.collageImages],
     rotations: [...app.collageRotations],
     transforms: app.collageTransforms.map((transform) => ({ ...transform })),
+    freeform: app.freeformItems.map((item) => ({ ...item })),
+    texts: app.textItems.map((item) => ({ ...item })),
+    stickers: app.stickerItems.map((item) => ({ ...item })),
   };
 }
 

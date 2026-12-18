@@ -1,11 +1,12 @@
 <script lang="ts">
-  import { Film, Image, LayoutGrid, SlidersHorizontal } from '@lucide/svelte';
+  import { Film, Image, LayoutGrid, SlidersHorizontal, Type } from '@lucide/svelte';
   import { getAppState } from '$lib/state/appState.svelte.js';
   import { t } from '$lib/i18n/index.js';
   import LayoutPanel from './panels/LayoutPanel.svelte';
   import StylePanel from './panels/StylePanel.svelte';
   import BackgroundPanel from './panels/BackgroundPanel.svelte';
   import GifPanel from './panels/GifPanel.svelte';
+  import ElementsPanel from './panels/ElementsPanel.svelte';
 
   const app = getAppState();
   const tr = $derived((key: string) => t(app.locale, key));
@@ -15,6 +16,7 @@
     { id: 'style' as const, label: 'sections.style', icon: SlidersHorizontal },
     { id: 'background' as const, label: 'sections.background', icon: Image },
     { id: 'gif' as const, label: 'sections.gif', icon: Film },
+    { id: 'elements' as const, label: 'sections.elements', icon: Type },
   ];
 </script>
 
@@ -40,8 +42,10 @@
       <StylePanel />
     {:else if app.activeSection === 'background'}
       <BackgroundPanel />
-    {:else}
+    {:else if app.activeSection === 'gif'}
       <GifPanel />
+    {:else}
+      <ElementsPanel />
     {/if}
   </div>
 </aside>
@@ -95,5 +99,10 @@
   }
   @media (max-width: 900px) {
     .inspector { width: 284px; }
+  }
+  @media (max-width: 760px) {
+    .tabs { height: 44px; padding: 0 4px; }
+    .tab :global(svg) { width: 18px; height: 18px; }
+    .body { padding: 12px 12px 18px; }
   }
 </style>

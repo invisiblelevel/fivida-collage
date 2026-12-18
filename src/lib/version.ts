@@ -1,3 +1,3 @@
 // Единая точка правды для версии приложения.
 // Меняется здесь — подхватывается в AboutModal и везде, где нужно.
-export const APP_VERSION = '2.0.0';
+export const APP_VERSION = '2.1.0';

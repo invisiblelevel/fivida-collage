@@ -1,20 +1,20 @@
 <p align="center">
-  <img src="docs/social-preview.png" alt="Fivida Collage — offline photo collages for Windows and Linux" width="100%">
+  <img src="docs/social-preview.png" alt="Fivida Collage — offline photo collages for Windows, Linux, macOS and Android" width="100%">
 </p>
 
 <h1 align="center">Fivida Collage</h1>
 
 <p align="center">
-  <b>Offline photo collages for Windows and Linux.</b><br>
+  <b>Offline photo collages for Windows, Linux, macOS and Android.</b><br>
   No uploads. No account. No watermark. Your photos never leave your computer.
 </p>
 
 <p align="center">
   <a href="https://github.com/invisiblelevel/fivida-collage/releases/latest">
-    <img src="https://img.shields.io/badge/Download-Windows%20%7C%20Linux-ff6b4a?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows and Linux">
+    <img src="https://img.shields.io/badge/Download-Windows%20%7C%20Linux-ff6b4a?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows, Linux, macOS and Android">
   </a>
   <a href="https://github.com/invisiblelevel/fivida-collage/releases">
-    <img src="https://img.shields.io/badge/version-2.0.0-blue?style=for-the-badge" alt="Version 2.0.0">
+    <img src="https://img.shields.io/badge/version-2.1.0-blue?style=for-the-badge" alt="Version 2.1.0">
   </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT License">
@@ -31,9 +31,9 @@
 
 ### The short version
 
-Fivida is a small native desktop app for making photo collages on Windows and Linux. Drop your photos, pick a layout, tweak the spacing, add a style, and export. It works fully offline, has no account and no watermark.
+Fivida is a small native app for making photo collages on Windows, Linux, macOS and Android. Drop your photos, pick a layout, tweak the spacing, add a style, and export. It works fully offline, has no account and no watermark.
 
-**Version 2.0 adds the thing most collage apps don't have: GIF collages.** Put up to four animated GIFs into a collage, mix them with static photos, preview the animation and encode a looping GIF locally.
+**Version 2.1 adds text, stickers, a freeform board, HEIC support and an Android build.** It also keeps the GIF collages from 2.0: up to four animated GIFs, mixed with static photos, previewed live and encoded locally.
 
 <p align="center">
   <img src="docs/demo.gif" alt="Fivida Collage demo" width="900">
@@ -58,8 +58,21 @@ Fivida is a small native desktop app for making photo collages on Windows and Li
 |---|---|
 | <img src="docs/screenshots/gif.png" alt="Fivida Collage GIF collage"> | <img src="docs/screenshots/export.png" alt="Fivida Collage export dialog"> |
 
-### What's new in 2.0
+| Text & stickers | Freeform |
+|---|---|
+| <img src="docs/screenshots/text-stickers.png" alt="Fivida Collage text and stickers"> | <img src="docs/screenshots/freeform.png" alt="Fivida Collage freeform board"> |
 
+| Mobile / Android |
+|---|
+| <img src="docs/screenshots/mobile.png" alt="Fivida Collage mobile layout" width="320"> |
+
+### What's new in 2.1
+
+- **Text & stickers.** Add captions, headlines and meme lines in six bundled fonts. 118 free Twemoji stickers (CC-BY 4.0), offline. Drag, pinch, scale and rotate directly on the canvas.
+- **Freeform board.** Switch Layout mode to Freeform, drag photos anywhere, scale/rotate them, overlap and change their order.
+- **HEIC/HEIF import.** iPhone photos convert locally to JPEG before entering the normal pipeline (also in projects and backgrounds).
+- **Android arm64 build.** Mobile-first layout, bottom inspector, touch handles, pinch/rotate and two-finger gestures; debug APK is in the v2.1.0 draft release for review.
+- **macOS universal DMG.** One Apple Silicon + Intel build from the release workflow.
 - **GIF collage mode.** Up to 4 animated GIFs, 512/768/1024 px, 10–15 fps, 1–8 s, exported as a looping GIF. Static photos can be mixed in.
 - **New editor UI.** Top bar, contextual inspector with Layout / Style / Background / GIF tabs, a filmstrip with drag-to-reorder, and a canvas-only zoom.
 - **Project files.** Save/open `.fivida` projects, autosave, recent-session restore and a “save before exit” guard.
@@ -75,6 +88,11 @@ Fivida is a small native desktop app for making photo collages on Windows and Li
 | Layouts | 15 grids (1×2 … 5×3) + 19 irregular layouts (Journal, Header, Triptych, Mosaic, Film strip, Polaroid, Pyramid, …) |
 | Figures | Circle, Ellipse, Pyramid, Hexagon, Honeycomb, Diamonds, Stars; adjustable photo count and size |
 | GIF | Up to 4 animated GIFs, mixed with static photos, live preview, looping GIF export |
+| Text | Six bundled fonts, size, colour, outline, background, padding, alignment, shadow, opacity, rotation, multi-line |
+| Stickers | 118 Twemoji stickers in 7 categories; size/rotation/opacity; offline |
+| Freeform | Drag, scale, rotate, overlap and change layer order of photos |
+| HEIC | HEIC/HEIF photos from iPhone convert locally to JPEG |
+| Platforms | Windows 10/11, Linux x86_64, macOS universal, Android arm64 |
 | Photos | Cover crop, per-cell pan/zoom, rotation, replace, delete, shuffle, drag-to-reorder, paste with `Ctrl+V` |
 | Backgrounds | Solid colour, 14 seamless SVG patterns, custom image (cover/contain/stretch), transparency |
 | Style | 6 one-click looks, border width/colour, corner radius, shadow |
@@ -96,30 +114,27 @@ GIF collages are intentionally limited so the app stays fast and predictable:
 
 ### Download
 
-Windows 10 (1903+) / Windows 11, 64-bit. Linux x86_64 (AppImage / deb) is built by GitHub Actions.
+**v2.1.0 is currently a draft release for review** — Windows, Linux, macOS and Android builds. The public stable release remains 2.0.0 until the Android build is checked.
 
-| Build | Size | What it is |
-|---|---|---|
-| **Fivida Collage 2.0 — Light** | ~5 MB | Recommended. Uses the WebView2 runtime already installed on Windows 10/11; downloads it only if missing. |
-| **Fivida Collage 2.0 — Offline** | ~290 MB | Fully self-contained. Bundles the WebView2 offline installer and works with no internet at all. |
-| **Fivida Collage 2.0 — Linux AppImage** | ~81 MB | Linux x86_64, no package manager needed. |
-| **Fivida Collage 2.0 — Linux .deb** | ~6 MB | For Debian/Ubuntu; install with `sudo apt install ./Fivida-Collage-2.0.0-amd64.deb`. |
+| Build | What it is |
+|---|---|
+| **Fivida Collage 2.1 — Windows Light** | ~5 MB. Uses the WebView2 runtime already on Windows; downloads it only if missing. |
+| **Fivida Collage 2.1 — Windows Offline** | ~290 MB. Bundles the WebView2 offline installer. |
+| **Fivida Collage 2.1 — Linux AppImage** | ~81 MB. Linux x86_64, no package manager needed. |
+| **Fivida Collage 2.1 — Linux .deb** | ~6 MB. Debian/Ubuntu: `sudo apt install ./Fivida-Collage-2.1.0-amd64.deb`. |
+| **Fivida Collage 2.1 — macOS universal DMG** | Apple Silicon + Intel. Ad-hoc signed, not notarized: right-click → Open on first launch. |
+| **Fivida Collage 2.1 — Android arm64 APK** | Debug-signed review build for Android 7+. Allow installation from unknown sources. |
 
-All builds are on the [Releases](https://github.com/invisiblelevel/fivida-collage/releases/latest) page. Linux direct links: [AppImage](https://github.com/invisiblelevel/fivida-collage/releases/download/v2.0.0/Fivida-Collage-2.0.0-x86_64.AppImage) · [deb](https://github.com/invisiblelevel/fivida-collage/releases/download/v2.0.0/Fivida-Collage-2.0.0-amd64.deb). The app itself never connects to the internet.
-
-> The Windows installer is currently unsigned, so SmartScreen may show “Unknown publisher”. Choose **More info → Run anyway**. A signing certificate is on the roadmap.
+Find all builds in [Releases](https://github.com/invisiblelevel/fivida-collage/releases). After publishing v2.1.0, `releases/latest` will point there.
 
 Linux quick start:
 
 ```bash
-chmod +x Fivida-Collage-2.0.0-x86_64.AppImage
-./Fivida-Collage-2.0.0-x86_64.AppImage
-
-# or
-sudo apt install ./Fivida-Collage-2.0.0-amd64.deb
+chmod +x Fivida-Collage-2.1.0-x86_64.AppImage
+./Fivida-Collage-2.1.0-x86_64.AppImage
 ```
 
-The 2.0 installer is per-machine and closes a running Fivida process before upgrading, so you no longer need to kill the old app manually.
+The Windows installer is per-machine and closes a running Fivida process before upgrading; it is still unsigned, so SmartScreen may show “Unknown publisher”.
 
 ### Privacy by design
 
@@ -143,11 +158,13 @@ If you are a privacy-focused user: this is the whole point of the project. You c
 
 Requirements:
 
-- Windows 10/11 with WebView2, or a Linux distro with WebKitGTK 4.1
+- Windows 10/11 with WebView2, Linux with WebKitGTK 4.1, or macOS 11+
 - [Node.js](https://nodejs.org/) **20.19+**
 - [Rust](https://rustup.rs/) **1.77+**
-- Windows: Visual Studio Build Tools with the “Desktop development with C++” workload
+- Windows: Visual Studio Build Tools with “Desktop development with C++”
 - Linux: `libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf`
+- macOS: Xcode command-line tools
+- Android: JDK 17+, Android SDK platform 37, NDK 30.0.16248370 (Android Studio is optional)
 
 ```bash
 git clone https://github.com/invisiblelevel/fivida-collage.git
@@ -156,26 +173,27 @@ npm install
 npm run tauri dev
 ```
 
-Build installers:
-
 ```bash
-npm run build:light     # ~5 MB installer, WebView2 bootstrapper
-npm run build:offline   # ~290 MB installer, bundled WebView2
+npm run build:light     # Windows light installer
+npm run build:offline   # Windows offline installer
 npm run build:linux     # Linux AppImage + deb
+npm run build:macos     # macOS universal DMG
+npm run build:android   # Android arm64 release APK (debug-signed review)
 ```
 
-Windows artifacts are written to `src-tauri/target/release/bundle/nsis/`; Linux artifacts to `bundle/appimage/` and `bundle/deb/`. The scripts use the Tauri config overlays in `src-tauri/`.
-
-Linux release builds run in GitHub Actions: **Actions → Linux release → Run workflow** (or build locally with `npm run build:linux`).
+Linux release builds run in GitHub Actions: **Actions → Release draft (Windows, Linux, macOS, Android) → Run workflow**. The workflow creates/uses a **draft** release and uploads every platform; nothing is published automatically. Android is built as a debug-signed arm64 APK for review. macOS uses ad-hoc signing; release signing/notarization is a later step.
 
 ### Project structure
 
 ```
-src/lib/render/        geometry, layouts, canvas renderer, GIF decoder/encoder
+src/lib/render/        geometry, layouts, canvas renderer, GIF, text, stickers
+src/lib/heic.ts         local HEIC/HEIF → JPEG conversion
 src/lib/state/         app state, history, project files, autosave
-src/lib/components/    new editor shell, inspector, filmstrip, export dialog
+src/lib/components/    editor shell, inspector panels, freeform/text/sticker layer, export dialog
 src/lib/i18n/          EN / RU / ZH dictionaries
-src-tauri/             Tauri shell, capabilities, installer configs
+src-tauri/             Tauri shell, capabilities, installer configs, Android project
+static/stickers/       118 Twemoji SVGs + attribution (CC-BY 4.0)
+static/fonts/          bundled OFL text fonts
 docs/                  screenshots, demo GIF, landing page
 ```
 
@@ -187,12 +205,13 @@ docs/                  screenshots, demo GIF, landing page
 - [x] GIF collages
 - [ ] Code signing
 - [ ] Auto-updater
-- [ ] HEIC support
-- [ ] Text and stickers
-- [ ] Freeform layout editor
+- [x] HEIC support
+- [x] Text and stickers
+- [x] Freeform layout editor
 - [x] Linux builds
-- [ ] macOS builds
-- [ ] Android (Tauri 2 mobile; needs mobile UI and file picker)
+- [x] macOS universal DMG (ad-hoc signed)
+- [x] Android arm64 build (debug APK in v2.1.0 draft)
+- [ ] Android release signing and Play Store packaging
 
 ### Support
 
@@ -208,9 +227,9 @@ Made by [INV.LVL](https://github.com/invisiblelevel).
 
 ## Русский
 
-Fivida Collage — лёгкий нативный редактор коллажей для Windows и Linux. Полностью офлайн: без облака, аккаунта, подписок и водяных знаков. Фотографии не покидают ваш компьютер.
+Fivida Collage 2.1 — лёгкий редактор коллажей для Windows, Linux, macOS и Android с текстом, стикерами, свободной раскладкой, HEIC и GIF. Полностью офлайн: фотографии не покидают ваш компьютер.
 
-**В версии 2.0 появились GIF-коллажи:** до четырёх анимированных GIF внутри коллажа, вместе со статичными фото, с превью и локальным экспортом в зацикленный GIF.
+**В версии 2.1 появились текст, стикеры, свободная раскладка, HEIC и Android.** GIF-коллажи из 2.0 тоже здесь: до четырёх анимированных GIF внутри коллажа, вместе со статичными фото, с превью и локальным экспортом в зацикленный GIF.
 
 <p align="center">
   <img src="docs/screenshots/main.png" alt="Fivida Collage — интерфейс" width="900">
@@ -220,6 +239,10 @@ Fivida Collage — лёгкий нативный редактор коллаже
 
 - **34 раскладки** — 15 сеток и 19 нерегулярных layouts (Журнал, Шапка, Триптих, Мозаика, Киноплёнка, Полароид, Пирамида…)
 - **7 фигур** — круг, овал, пирамида, шестиугольник, соты, ромбы, звёзды
+- **Текст и стикеры** — 6 шрифтов, 118 Twemoji-стикеров, обводка, фон, поворот и масштаб
+- **Свободная раскладка** — перетаскивай фото, меняй размер, поворачивай и перекрывай
+- **HEIC** — фото с iPhone конвертируются локально
+- **Android** — arm64 debug APK в драфт-релизе 2.1.0
 - **GIF-коллажи** — до 4 гифок, 512/768/1024 px, 10–15 fps, 1–8 секунд, экспорт в GIF
 - **Кадрирование** — тяните фото внутри ячейки, колесо мыши меняет масштаб
 - **Фоны** — цвет, 14 бесшовных SVG-узоров, своя картинка, прозрачность
@@ -241,7 +264,7 @@ Fivida Collage — лёгкий нативный редактор коллаже
 
 Windows 10 (1903+) / Windows 11, 64-bit и Linux x86_64 (AppImage / deb). Установщик пока без цифровой подписи — SmartScreen может показать «Unknown publisher»; нажмите **Подробнее → Выполнить в любом случае**.
 
-Linux: `chmod +x Fivida-Collage-2.0.0-x86_64.AppImage && ./Fivida-Collage-2.0.0-x86_64.AppImage` или `sudo apt install ./Fivida-Collage-2.0.0-amd64.deb`.
+Linux: `chmod +x Fivida-Collage-2.1.0-x86_64.AppImage && ./Fivida-Collage-2.1.0-x86_64.AppImage` или `sudo apt install ./Fivida-Collage-2.1.0-amd64.deb`.
 
 ### Сборка
 

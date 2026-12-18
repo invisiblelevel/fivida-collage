@@ -7,7 +7,7 @@
 export const isTauri = (): boolean =>
   typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 
-const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif', 'bmp'];
+export const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif', 'bmp', 'heic', 'heif'];
 const MIME: Record<string, string> = {
   png: 'image/png',
   jpg: 'image/jpeg',
@@ -16,6 +16,8 @@ const MIME: Record<string, string> = {
   gif: 'image/gif',
   avif: 'image/avif',
   bmp: 'image/bmp',
+  heic: 'image/heic',
+  heif: 'image/heif',
   json: 'application/json',
   fivida: 'application/json',
 };
@@ -71,6 +73,7 @@ export async function pickImageFiles(kind: 'image' | 'gif' = 'image', multiple =
   const { readFile } = await import('@tauri-apps/plugin-fs');
   const selected = await open({
     multiple,
+    pickerMode: 'image',
     filters: [{ name: kind === 'gif' ? 'GIF' : 'Images', extensions }],
   });
   if (!selected) return [];

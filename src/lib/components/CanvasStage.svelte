@@ -13,6 +13,8 @@
   } from '$lib/platform.js';
   import { loadGifDemo, loadPhotoDemo } from '$lib/demo.js';
   import { restoreAutosave } from '$lib/state/project.js';
+  import ElementsLayer from './ElementsLayer.svelte';
+  import { convertHeicIfNeeded } from '$lib/heic.js';
 
   const app = getAppState();
   const tr = $derived((key: string, params?: Record<string, string | number>) => t(app.locale, key, params));
@@ -24,6 +26,8 @@
   let cellRects = $state<CellRect[]>([]);
   let pageW = $state(360);
   let pageH = $state(360);
+  let renderW = $state(1024);
+  let renderH = $state(1024);
   let isDraggingFiles = $state(false);
   let dragFrom = $state<number | null>(null);
   let dragTo = $state<number | null>(null);
@@ -58,6 +62,9 @@
       images: [...app.collageImages],
       rotations: [...app.collageRotations],
       transforms: app.collageTransforms.map((transform) => ({ ...transform })),
+      freeform: app.freeformItems.map((item) => ({ ...item })),
+      texts: app.textItems.map((item) => ({ ...item })),
+      stickers: app.stickerItems.map((item) => ({ ...item })),
     };
   }
 
@@ -95,6 +102,8 @@
       });
       if (token !== renderToken) return;
       cellRects = rects;
+      renderW = previewWidth;
+      renderH = previewHeight;
     } catch (error) {
       app.toast(String(error), 'error');
     } finally {
@@ -129,6 +138,10 @@
     app.collage.borderColor;
     app.collage.borderRadius;
     app.collage.shadowIntensity;
+    app.collage.layoutMode;
+    app.freeformItems.map((item) => `${item.x}:${item.y}:${item.w}:${item.h}:${item.z}`).join('|');
+    app.textItems.map((item) => `${item.id}:${item.text}:${item.x}:${item.y}:${item.size}:${item.font}:${item.color}:${item.strokeColor}:${item.strokeWidth}:${item.background}:${item.padding}:${item.rotation}:${item.opacity}:${item.align}:${item.bold}:${item.italic}:${item.shadow}`).join('|');
+    app.stickerItems.map((item) => `${item.id}:${item.sticker}:${item.x}:${item.y}:${item.size}:${item.rotation}:${item.opacity}`).join('|');
     app.collageRotations.join('|');
     app.collageTransforms.map((item) => `${item.zoom}:${item.offsetX}:${item.offsetY}`).join('|');
     app.collageImages.map((image) => image.id).join('|');
@@ -205,12 +218,24 @@
 
   async function addPicked(picked: PickedFile[]) {
     if (picked.length === 0) return;
-    const allowed = picked.filter((item) => /\.(png|jpe?g|webp|gif|avif|bmp)$/i.test(item.file.name));
+    const allowed = picked.filter((item) => /\.(png|jpe?g|webp|gif|avif|bmp|heic|heif)$/i.test(item.file.name));
     if (allowed.length === 0) {
       app.toast(tr('errors.unsupportedFormat', { name: picked[0].file.name }), 'error');
       return;
     }
-    app.addImages(allowed.map((item) => app.makeImage(item.file, item.path, item.file.name)));
+    const converted: { file: File; path: string; name: string }[] = [];
+    let failed = 0;
+    for (const item of allowed) {
+      try {
+        const file = await convertHeicIfNeeded(item.file);
+        converted.push({ file, path: item.path, name: item.file.name });
+      } catch {
+        failed++;
+      }
+    }
+    if (failed > 0) app.toast(tr('errors.heicFailed'), 'error');
+    if (converted.length === 0) return;
+    app.addImages(converted.map((item) => app.makeImage(item.file, item.path, item.name)));
     await app.syncGifs();
     scheduleRender();
   }
@@ -238,7 +263,8 @@
     try {
       const picked = await pickImageFiles('image', false);
       if (picked[0]) {
-        app.replaceImage(index, app.makeImage(picked[0].file, picked[0].path, picked[0].file.name));
+        const file = await convertHeicIfNeeded(picked[0].file);
+        app.replaceImage(index, app.makeImage(file, picked[0].path, picked[0].file.name));
         await app.syncGifs();
         scheduleRender();
       }
@@ -261,10 +287,16 @@
 
   function onPointerDown(event: PointerEvent) {
     if (event.button !== 0) return;
+    if (app.collage.layoutMode === 'freeform') {
+      app.select(null);
+      app.clearObjectSelection();
+      return;
+    }
     const index = cellAt(event);
     emptyPointer = null;
     if (index === null) {
       app.select(null);
+      app.clearObjectSelection();
       return;
     }
     app.select(index);
@@ -423,6 +455,13 @@
   }
 
   function onEmptyKey(event: KeyboardEvent) {
+    const target = event.target as HTMLElement | null;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+    if (app.selectedObject && (event.key === 'Delete' || event.key === 'Backspace')) {
+      if (app.selectedObject.kind === 'text') app.removeText(app.selectedObject.id);
+      else app.removeSticker(app.selectedObject.id);
+      return;
+    }
     if ((event.key === 'Delete' || event.key === 'Backspace') && app.selectedIndex !== null) {
       app.removeImage(app.selectedIndex);
       scheduleRender();
@@ -494,6 +533,7 @@
   });
 
   const selectedCell = $derived(app.selectedIndex !== null ? cellRects[app.selectedIndex] ?? null : null);
+  const showCells = $derived(app.collage.layoutMode !== 'freeform');
   const selectedImage = $derived(app.selectedIndex !== null ? app.collageImages[app.selectedIndex] ?? null : null);
   const transparent = $derived(app.collage.background.type === 'transparent');
 </script>
@@ -540,6 +580,7 @@
           aria-label={tr('app.name')}
         >
           <canvas bind:this={canvasEl}></canvas>
+          {#if showCells}
           <div class="overlay">
             {#each cellRects as cell, index}
               <div
@@ -552,8 +593,11 @@
               ></div>
             {/each}
           </div>
+          {/if}
 
-          {#if selectedCell && selectedImage}
+          <ElementsLayer width={renderW} height={renderH} />
+
+          {#if showCells && selectedCell && selectedImage}
             <div class="cell-controls" style={cellStyle(selectedCell)}>
               <div class="cell-tools">
                 <button
@@ -760,5 +804,14 @@
     .empty-stage { width: min(420px, 88vw); padding: 28px 20px 20px; }
     h1 { font-size: 18px; }
     .cell-tools { top: 4px; }
+  }
+  @media (max-width: 640px), (pointer: coarse) {
+    .stage-inner { padding: 12px; }
+    .cell-tool { width: 34px; height: 34px; }
+    .rotate-handle { width: 36px; height: 36px; right: 5px; bottom: 5px; }
+    .cell-tools { padding: 2px; gap: 1px; }
+    .cell-tool :global(svg) { width: 16px; height: 16px; }
+    .empty-stage { padding: 24px 16px 18px; }
+    .primary-action, .secondary-action, .demo-link { height: 42px; font-size: 13px; }
   }
 </style>

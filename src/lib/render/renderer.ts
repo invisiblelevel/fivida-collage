@@ -3,12 +3,17 @@ import type {
   CellShape,
   CellTransform,
   CollageSettings,
+  FreeformItem,
   SelectedImage,
+  StickerItem,
+  TextItem,
 } from './types.js';
 import { cellsForCollage } from './layouts.js';
 import { computeCellRects, type CellRect } from './geometry.js';
 import { getPatternSVG } from '$lib/patterns/patterns.js';
 import type { GifSource } from './gifSource.js';
+import { drawTextItem, ensureTextFonts } from './text.js';
+import { drawStickerItem, loadSticker, preloadStickers } from './stickers.js';
 
 export interface RenderOptions {
   width: number;
@@ -25,6 +30,9 @@ export interface RenderInput {
   images: SelectedImage[];
   rotations: number[];
   transforms: CellTransform[];
+  freeform?: FreeformItem[];
+  texts?: TextItem[];
+  stickers?: StickerItem[];
 }
 
 /** Decoded images, keyed by stable image id. */
@@ -365,6 +373,88 @@ async function drawBackground(
   }
 }
 
+/** Freeform photos are rendered as whole cards, so the border, radius and shadow rotate with the photo. */
+async function drawFreeformLayer(
+  ctx: CanvasRenderingContext2D,
+  input: RenderInput,
+  bank: ImageBank,
+  options: RenderOptions,
+  scale: number,
+) {
+  const { width: W, height: H } = options;
+  const { collage, images, rotations, transforms } = input;
+  const items = input.freeform ?? [];
+  const ordered = items
+    .map((item, index) => ({ item, index }))
+    .filter((entry) => images[entry.index])
+    .sort((a, b) => (a.item.z - b.item.z) || (a.index - b.index));
+  const borderW = collage.borderWidth * scale;
+  const shadowIntensity = collage.shadowIntensity;
+  const shadowAlpha = (shadowIntensity / 100) * 0.55;
+  const shadowBlur = (shadowIntensity / 100) * 34 * scale;
+  const shadowOffsetY = (shadowIntensity / 100) * 12 * scale;
+
+  for (const { item, index } of ordered) {
+    const image = images[index];
+    if (!image) continue;
+    let source: CanvasImageSource | null = null;
+    let gifFrame: VideoFrame | ImageBitmap | null = null;
+    const gifSource = options.gifSources?.get(image.id);
+    if (options.animateGif && gifSource?.animated) {
+      gifFrame = await gifSource.frameAt(options.timeMs ?? 0);
+      if (gifFrame) source = gifFrame;
+    }
+    if (!source) source = bank.get(image.id) ?? await bank.load(image);
+    if (!source) continue;
+
+    const x = item.x * W;
+    const y = item.y * H;
+    const w = Math.max(1, item.w * W);
+    const h = Math.max(1, item.h * H);
+    const radius = Math.max(0, Math.min(collage.borderRadius * scale, Math.min(w, h) / 2));
+    const transform = transforms[index] ?? { zoom: 1, offsetX: 0, offsetY: 0 };
+    const angle = rotations[index] ?? 0;
+
+    try {
+      const temp = document.createElement('canvas');
+      const tw = Math.max(1, Math.ceil(w));
+      const th = Math.max(1, Math.ceil(h));
+      temp.width = tw;
+      temp.height = th;
+      const tctx = temp.getContext('2d');
+      if (!tctx) continue;
+      drawCellPhoto(tctx, source, 0, 0, tw, th, 'rect', radius, 0, transform);
+      if (borderW > 0) {
+        tctx.save();
+        tctx.strokeStyle = collage.borderColor;
+        tctx.lineWidth = borderW;
+        roundRectPath(
+          tctx,
+          borderW / 2,
+          borderW / 2,
+          Math.max(0, tw - borderW),
+          Math.max(0, th - borderW),
+          Math.max(0, radius - borderW / 2),
+        );
+        tctx.stroke();
+        tctx.restore();
+      }
+      ctx.save();
+      ctx.translate(x + w / 2, y + h / 2);
+      ctx.rotate((angle * Math.PI) / 180);
+      if (shadowIntensity > 0) {
+        ctx.shadowColor = `rgba(0,0,0,${shadowAlpha})`;
+        ctx.shadowBlur = shadowBlur;
+        ctx.shadowOffsetY = shadowOffsetY;
+      }
+      ctx.drawImage(temp, -w / 2, -h / 2, w, h);
+      ctx.restore();
+    } finally {
+      gifFrame?.close();
+    }
+  }
+}
+
 /** Draw one complete collage frame into an existing 2D context. */
 export async function renderFrame(
   ctx: CanvasRenderingContext2D,
@@ -392,6 +482,7 @@ export async function renderFrame(
   const shadowBlur = (shadowIntensity / 100) * 34 * scale;
   const shadowOffsetY = (shadowIntensity / 100) * 12 * scale;
 
+  if (collage.layoutMode !== 'freeform') {
   for (let i = 0; i < cells.length; i++) {
     const cell = cells[i];
     const image = images[i];
@@ -451,6 +542,25 @@ export async function renderFrame(
     } finally {
       gifFrame?.close();
     }
+  }
+  }
+
+  if (collage.layoutMode === 'freeform') {
+    await drawFreeformLayer(ctx, input, bank, options, scale);
+  }
+
+  const stickers = input.stickers ?? [];
+  if (stickers.length) {
+    await preloadStickers(stickers);
+    for (const sticker of stickers) {
+      drawStickerItem(ctx, sticker, await loadSticker(sticker.sticker), W, H, scale);
+    }
+  }
+
+  const texts = input.texts ?? [];
+  if (texts.length) {
+    await ensureTextFonts(texts);
+    for (const text of texts) drawTextItem(ctx, text, W, H, scale);
   }
 
   return cells;

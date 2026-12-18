@@ -101,7 +101,7 @@
     .lock-line { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 26px; font-size: 12px; color: var(--text-3); }
     .lock-line b { color: var(--green); }
 
-    .download-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .download-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 12px; }
     .download-card { display: flex; flex-direction: column; gap: 16px; padding: 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); }
     .download-card.recommended { border-color: rgba(255,107,74,.45); box-shadow: 0 0 0 1px rgba(255,107,74,.1) inset; }
     .download-card .tag { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); font-weight: 600; }
@@ -151,11 +151,11 @@
 
 <header>
   <div class="container">
-    <div class="eyebrow"><i></i> v2.0 · free &amp; open source · Windows 10/11 · Linux x86_64</div>
+    <div class="eyebrow"><i></i> v2.1 · free &amp; open source · Windows · Linux · macOS · Android</div>
     <h1>Collages that stay <span>on your computer.</span></h1>
-    <p class="lead">A free offline photo collage maker for Windows and Linux, with GIF support. No uploads, no account, no watermark — and no reason to send your photos anywhere.</p>
+    <p class="lead">A free offline photo collage maker for Windows, Linux, macOS and Android, with text, stickers, freeform layouts, HEIC and GIF. No uploads, no account, no watermark — and no reason to send your photos anywhere.</p>
     <div class="hero-buttons">
-      <a class="btn btn-primary" href="https://github.com/invisiblelevel/fivida-collage/releases/latest">Download for Windows &amp; Linux</a>
+      <a class="btn btn-primary" href="https://github.com/invisiblelevel/fivida-collage/releases">Download / view draft release</a>
       <a class="btn btn-secondary" href="https://github.com/invisiblelevel/fivida-collage">View on GitHub</a>
     </div>
     <div class="hero-shot"><img src="screenshots/main.png" alt="Fivida Collage editor"></div>
@@ -163,7 +163,11 @@
       <span><b>100%</b> local</span>
       <span><b>34</b> layouts</span>
       <span><b>7</b> figures</span>
+      <span><b>Text</b> + stickers</span>
+      <span><b>Freeform</b> board</span>
       <span><b>GIF</b> collages</span>
+      <span><b>HEIC</b> photos</span>
+      <span><b>Android</b> build</span>
       <span><b>3</b> languages</span>
       <span><b>MIT</b> license</span>
     </div>
@@ -185,6 +189,11 @@
       <div class="card"><div class="ico">✦</div><h3>Looks and frames</h3><p>Six one-click looks, border thickness and colour, corner radius and shadows. Your photos stay the hero.</p></div>
       <div class="card"><div class="ico">⇩</div><h3>Export anywhere</h3><p>PNG, JPEG, WebP or GIF at 1080/2048/4096 px. Copy to clipboard or open the folder after saving.</p></div>
       <div class="card"><div class="ico">↺</div><h3>Real project files</h3><p>Save and open .fivida projects, autosave your session, restore after a crash and get a warning before closing.</p></div>
+      <div class="card"><div class="ico">T</div><h3>Text &amp; stickers</h3><p>Six bundled fonts and 118 offline Twemoji stickers. Outline, background, rotation, opacity, layer order and pinch gestures.</p></div>
+      <div class="card"><div class="ico">✦</div><h3>Freeform board</h3><p>Drag photos anywhere, scale and rotate them, overlap like a mood board and change what sits on top.</p></div>
+      <div class="card"><div class="ico">HE</div><h3>HEIC / HEIF</h3><p>Drop iPhone photos straight in. Fivida converts them locally to JPEG and keeps the workflow offline.</p></div>
+      <div class="card"><div class="ico">◇</div><h3>Mobile &amp; desktop</h3><p>Windows, Linux, macOS universal and an Android arm64 review build with a touch-first editor layout.</p></div>
+
       <div class="card"><div class="ico">◫</div><h3>Filmstrip workflow</h3><p>All photos in one strip, drag to reorder, drop onto a cell, paste from clipboard. See which photos are not placed.</p></div>
       <div class="card"><div class="ico">☾</div><h3>Dark and light</h3><p>A neutral editor theme for photo work, plus a light theme for daytime. English, Russian and Chinese.</p></div>
     </div>
@@ -232,7 +241,7 @@
     <div class="section-head">
       <div class="kicker">Download</div>
       <h2>Pick your installer.</h2>
-      <p>Windows 10 (1903+) / Windows 11, 64-bit, and Linux x86_64. Windows builds differ only in WebView2 packaging; Linux ships as AppImage and .deb.</p>
+      <p>Windows 10/11, Linux x86_64, macOS universal and Android arm64. <strong>v2.1.0 is a draft for review</strong> — the public stable release stays 2.0.0 until the Android build is checked.</p>
     </div>
     <div class="download-grid">
       <div class="download-card recommended">
@@ -254,11 +263,25 @@
         <h3>Fivida Collage — Linux</h3>
         <p>Built by GitHub Actions for x86_64. Use the AppImage anywhere, or install the .deb on Debian/Ubuntu.</p>
         <div class="meta"><span>AppImage</span><span>.deb</span></div>
-        <a class="btn btn-primary" href="https://github.com/invisiblelevel/fivida-collage/releases/download/v2.0.0/Fivida-Collage-2.0.0-x86_64.AppImage">Download AppImage</a>
-        <a class="btn btn-secondary" href="https://github.com/invisiblelevel/fivida-collage/releases/download/v2.0.0/Fivida-Collage-2.0.0-amd64.deb">Download .deb</a>
+        <a class="btn btn-primary" href="https://github.com/invisiblelevel/fivida-collage/releases/download/v2.1.0/Fivida-Collage-2.1.0-x86_64.AppImage">Download AppImage</a>
+        <a class="btn btn-secondary" href="https://github.com/invisiblelevel/fivida-collage/releases/download/v2.1.0/Fivida-Collage-2.1.0-amd64.deb">Download .deb</a>
+      </div>
+      <div class="download-card">
+        <span class="tag">macOS · universal · ad-hoc signed</span>
+        <h3>Fivida Collage — macOS</h3>
+        <p>One DMG for Apple Silicon and Intel. Not notarized yet: right-click → Open on first launch.</p>
+        <div class="meta"><span>Apple Silicon</span><span>Intel</span></div>
+        <a class="btn btn-primary" href="https://github.com/invisiblelevel/fivida-collage/releases/download/v2.1.0/Fivida-Collage-2.1.0-macos-universal.dmg">Download DMG</a>
+      </div>
+      <div class="download-card">
+        <span class="tag">Android · arm64 · debug APK</span>
+        <h3>Fivida Collage — Android</h3>
+        <p>Review build with mobile-first layout, touch handles and pinch/rotate gestures. Allow installation from unknown sources.</p>
+        <div class="meta"><span>Android 7+</span><span>Debug signed</span></div>
+        <a class="btn btn-primary" href="https://github.com/invisiblelevel/fivida-collage/releases/download/v2.1.0/Fivida-Collage-2.1.0-android-arm64.apk">Download APK</a>
       </div>
     </div>
-    <p class="note">The Windows installer is currently unsigned; SmartScreen may ask you to confirm “Unknown publisher”. The 2.0 installer is per-machine and closes a running Fivida process before upgrading. Code signing is on the roadmap.</p>
+    <p class="note">The Windows installer is unsigned; SmartScreen may ask you to confirm “Unknown publisher”. v2.1.0 is a draft release: Windows, Linux, macOS and Android assets are uploaded for review before publishing. macOS is ad-hoc signed and not notarized; Android is a debug-signed arm64 review build. Code signing is on the roadmap.</p>
   </div>
 </section>
 

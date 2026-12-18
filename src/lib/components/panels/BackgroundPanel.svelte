@@ -5,6 +5,7 @@
   import { getPatternSVG } from '$lib/patterns/patterns.js';
   import type { PatternKind } from '$lib/render/types.js';
   import { pickImageFiles } from '$lib/platform.js';
+  import { convertHeicIfNeeded } from '$lib/heic.js';
   import Segmented from '../ui/Segmented.svelte';
   import Slider from '../ui/Slider.svelte';
 
@@ -35,7 +36,10 @@
   async function upload() {
     try {
       const picked = await pickImageFiles('image', false);
-      if (picked[0]) app.setBackgroundImage(app.makeImage(picked[0].file, picked[0].path, picked[0].file.name));
+      if (picked[0]) {
+        const file = await convertHeicIfNeeded(picked[0].file);
+        app.setBackgroundImage(app.makeImage(file, picked[0].path, picked[0].file.name));
+      }
     } catch (error) {
       app.toast(String(error), 'error');
     }

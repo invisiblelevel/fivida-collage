@@ -3,6 +3,7 @@
   import { getAppState } from '$lib/state/appState.svelte.js';
   import { t } from '$lib/i18n/index.js';
   import { pickImageFiles } from '$lib/platform.js';
+  import { convertHeicIfNeeded } from '$lib/heic.js';
 
   const app = getAppState();
   const tr = $derived((key: string, params?: Record<string, string | number>) => t(app.locale, key, params));
@@ -13,7 +14,16 @@
     try {
       const picked = await pickImageFiles('image');
       if (!picked.length) return;
-      app.addImages(picked.map((item) => app.makeImage(item.file, item.path, item.file.name)));
+      const converted: { file: File; path: string; name: string }[] = [];
+      for (const item of picked) {
+        try {
+          converted.push({ file: await convertHeicIfNeeded(item.file), path: item.path, name: item.file.name });
+        } catch {
+          app.toast(tr('errors.heicFailed'), 'error');
+        }
+      }
+      if (!converted.length) return;
+      app.addImages(converted.map((item) => app.makeImage(item.file, item.path, item.name)));
       await app.syncGifs();
     } catch (error) {
       app.toast(String(error), 'error');
@@ -156,5 +166,13 @@
     .filmstrip { height: 86px; padding: 0 12px; gap: 10px; }
     .meta { width: 96px; }
     .thumb, .add-thumb { width: 50px; height: 50px; }
+  }
+  @media (max-width: 640px) {
+    .filmstrip { height: 78px; padding: 0 8px; gap: 6px; }
+    .meta { display: none; }
+    .thumbs { gap: 5px; padding: 4px 0; }
+    .thumb, .add-thumb { width: 54px; height: 54px; }
+    .remove { opacity: 1; width: 20px; height: 20px; top: 2px; right: 2px; background: rgba(0,0,0,0.78); }
+    .add-thumb { border-radius: 8px; }
   }
 </style>

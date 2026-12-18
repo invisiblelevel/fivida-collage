@@ -279,4 +279,23 @@
     .more { display: grid; }
     .project-menu { left: 12px; }
   }
+  @media (max-width: 640px) {
+    .topbar { height: 52px; padding: 0 8px; gap: 4px; grid-template-columns: minmax(0, 1fr) auto auto; }
+    .left { gap: 6px; }
+    .wordmark, .divider, .zoom-pill { display: none; }
+    .logo { width: 28px; height: 28px; }
+    .project-name { max-width: 90px; }
+    .project-btn { font-size: 12px; margin-left: 0; max-width: 118px; }
+    .center { gap: 0; }
+    .icon-btn { width: 34px; height: 34px; }
+    .right { gap: 4px; }
+    .ghost-btn { display: none; }
+    .export-btn { height: 34px; padding: 0 10px; gap: 5px; }
+    .more { display: grid; width: 34px; }
+    .menu-backdrop { inset: 52px 0 0; }
+    .project-menu { position: fixed; top: 50px; left: 8px; right: 8px; width: auto; max-height: calc(100dvh - 60px); overflow-y: auto; }
+    .menu-item { height: 38px; font-size: 12px; }
+    .menu-project input { height: 36px; }
+    .lang-btn { height: 32px; }
+  }
 </style>
