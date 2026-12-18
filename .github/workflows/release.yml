@@ -97,7 +97,7 @@ jobs:
 
   macos:
     name: macOS universal DMG
-    runs-on: macos-14
+    runs-on: macos-latest
     needs: prepare
     steps:
       - uses: actions/checkout@v4
@@ -142,12 +142,19 @@ jobs:
           java-version: 17
       - uses: dtolnay/rust-toolchain@stable
       - run: rustup target add aarch64-linux-android
-      - uses: android-actions/setup-android@v3
       - name: Install Android SDK + NDK
         run: |
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platforms;android-37.0" "build-tools;36.0.0" "platform-tools" "ndk;30.0.16248370"
-          echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/30.0.16248370" >> "$GITHUB_ENV"
+          # GitHub's ubuntu runners ship the Android SDK. Its cmdline-tools
+          # package no longer contains the legacy "tools" package that
+          # android-actions/setup-android@v3 tries to install.
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SDKM=$(find "$SDK/cmdline-tools" -name sdkmanager -type f | head -1)
+          echo "Using sdkmanager: $SDKM"
+          yes | "$SDKM" --sdk_root="$SDK" --licenses >/dev/null 2>&1 || true
+          "$SDKM" --sdk_root="$SDK" "platforms;android-37.0" "build-tools;36.0.0" "platform-tools" "ndk;30.0.16248370"
+          echo "NDK_HOME=$SDK/ndk/30.0.16248370" >> "$GITHUB_ENV"
       - run: npm ci
       - name: Build Android APK
         run: npm run build:android
