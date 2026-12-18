@@ -101,6 +101,7 @@
     .inspector { width: 284px; }
   }
   @media (max-width: 760px) {
+    .inspector { width: 100%; max-width: 100%; }
     .tabs { height: 44px; padding: 0 4px; }
     .tab :global(svg) { width: 18px; height: 18px; }
     .body { padding: 12px 12px 18px; }

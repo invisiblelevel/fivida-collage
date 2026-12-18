@@ -137,6 +137,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   user-select: none;
   text-rendering: optimizeLegibility;
+  zoom: var(--ui-scale, 1);
 }
 
 button, input, select, textarea { font: inherit; color: inherit; }

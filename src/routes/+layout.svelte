@@ -72,6 +72,7 @@
   onMount(() => {
     app.initLocale();
     app.initTheme();
+    app.initUiScale();
     app.hasAutosave = hasAutosave();
     document.documentElement.lang = app.locale;
 

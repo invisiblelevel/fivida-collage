@@ -58,12 +58,13 @@
 <Toasts />
 
 <style>
-  .app-shell { height: 100vh; height: 100dvh; width: 100vw; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
+  .app-shell { height: calc(100vh / var(--ui-scale, 1)); height: calc(100dvh / var(--ui-scale, 1)); width: calc(100vw / var(--ui-scale, 1)); padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
   .workspace { flex: 1; min-height: 0; display: flex; min-width: 0; }
   .stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
   @media (max-width: 760px) {
     .workspace { flex-direction: column; }
     .stage { flex: 1; min-height: 0; }
+    .app-shell { padding-bottom: max(env(safe-area-inset-bottom, 0px), 16px); }
     :global(.inspector) { width: 100%; height: min(42dvh, 360px); border-left: 0; border-top: 1px solid var(--border); }
   }
 </style>

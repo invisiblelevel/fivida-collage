@@ -31,6 +31,51 @@ export function mimeFor(name: string): string {
   return MIME[extensionOf(name)] ?? 'application/octet-stream';
 }
 
+/**
+ * Android's photo picker often returns a content URI ending in a numeric media
+ * id instead of a filename with an extension. Sniff the first bytes so the
+ * normal image pipeline, GIF detection and HEIC conversion still work.
+ */
+export function detectImageType(bytes: Uint8Array): { ext: string; mime: string } | null {
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return { ext: 'jpg', mime: 'image/jpeg' };
+  }
+  if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
+    return { ext: 'png', mime: 'image/png' };
+  }
+  if (bytes.length >= 6 && bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38) {
+    return { ext: 'gif', mime: 'image/gif' };
+  }
+  if (bytes.length >= 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46
+    && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) {
+    return { ext: 'webp', mime: 'image/webp' };
+  }
+  if (bytes.length >= 2 && bytes[0] === 0x42 && bytes[1] === 0x4d) {
+    return { ext: 'bmp', mime: 'image/bmp' };
+  }
+  if (bytes.length >= 12 && bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70) {
+    const brand = String.fromCharCode(...bytes.slice(8, 12)).toLowerCase();
+    const compatible = bytes.length >= 20 ? String.fromCharCode(...bytes.slice(16, 20)).toLowerCase() : '';
+    if (brand === 'avif' || brand === 'avis' || compatible === 'avif' || compatible === 'avis') {
+      return { ext: 'avif', mime: 'image/avif' };
+    }
+    if (['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis'].includes(brand)) {
+      return { ext: 'heic', mime: 'image/heic' };
+    }
+    if (['mif1', 'msf1', 'heif'].includes(brand)) {
+      return { ext: 'heif', mime: 'image/heif' };
+    }
+  }
+  return null;
+}
+
+function fileFromBytes(data: Uint8Array, rawName: string): File {
+  const detected = detectImageType(data);
+  const base = rawName.replace(/\.[a-z0-9]+$/i, '') || rawName || 'image';
+  const name = detected ? `${base}.${detected.ext}` : rawName || 'image';
+  return new File([data as unknown as BlobPart], name, { type: detected?.mime ?? mimeFor(name) });
+}
+
 function fileNameFromPath(path: string): string {
   return path.split(/[\\/]/).pop() || 'image';
 }
@@ -80,9 +125,8 @@ export async function pickImageFiles(kind: 'image' | 'gif' = 'image', multiple =
   const paths = Array.isArray(selected) ? selected : [selected];
   const out: PickedFile[] = [];
   for (const path of paths) {
-    const name = fileNameFromPath(path);
     const data = await readFile(path);
-    out.push({ file: new File([data], name, { type: mimeFor(name) }), path });
+    out.push({ file: fileFromBytes(data, fileNameFromPath(path)), path });
   }
   return out;
 }
@@ -91,8 +135,7 @@ export async function readPathAsFile(path: string): Promise<File | null> {
   try {
     const { readFile } = await import('@tauri-apps/plugin-fs');
     const data = await readFile(path);
-    const name = fileNameFromPath(path);
-    return new File([data], name, { type: mimeFor(name) });
+    return fileFromBytes(data, fileNameFromPath(path));
   } catch {
     return null;
   }
@@ -227,6 +270,19 @@ export async function destroyWindow() {
     await getCurrentWindow().destroy();
   } catch {
     // ignore
+  }
+}
+
+/** Native webview zoom on desktop; returns false on browser/Android where CSS zoom is used. */
+export async function setWebviewZoom(scale: number): Promise<boolean> {
+  if (!isTauri()) return false;
+  if (typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent)) return false;
+  try {
+    const { getCurrentWebview } = await import('@tauri-apps/api/webview');
+    await getCurrentWebview().setZoom(scale);
+    return true;
+  } catch {
+    return false;
   }
 }
 

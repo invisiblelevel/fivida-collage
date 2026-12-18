@@ -218,7 +218,8 @@
 
   async function addPicked(picked: PickedFile[]) {
     if (picked.length === 0) return;
-    const allowed = picked.filter((item) => /\.(png|jpe?g|webp|gif|avif|bmp|heic|heif)$/i.test(item.file.name));
+    const allowed = picked.filter((item) => item.file.type.startsWith('image/')
+      || /\.(png|jpe?g|webp|gif|avif|bmp|heic|heif)$/i.test(item.file.name));
     if (allowed.length === 0) {
       app.toast(tr('errors.unsupportedFormat', { name: picked[0].file.name }), 'error');
       return;

@@ -2,7 +2,7 @@
 
 All notable changes to Fivida Collage are documented here.
 
-## 2.1.0 — 2026-12-18 (draft for review)
+## 2.1.0 — 2026-12-18 (draft for review — second review build)
 
 ### Added
 
@@ -13,6 +13,15 @@ All notable changes to Fivida Collage are documented here.
 - **Android arm64 build** — Tauri Android project, mobile-first portrait/landscape layout, bottom inspector, touch-sized controls and pinch/rotate gestures. A debug-signed APK is attached to the v2.1.0 draft for testing.
 - **macOS universal DMG** — Apple Silicon + Intel build job in GitHub Actions (ad-hoc signed, not notarized).
 - **Unified release workflow** — `.github/workflows/release.yml` builds Windows light/offline, Linux AppImage/deb, macOS DMG and Android APK, uploads everything to a **draft** GitHub release. Nothing is published automatically.
+
+### Fixed in review build 2
+
+- **Android gallery import** — Android photo picker returns numeric media ids without extensions. Fivida now sniffs JPEG/PNG/WebP/GIF/BMP/AVIF/HEIC signatures and assigns the right filename/MIME before validation.
+- **Android launcher icon** — replaced the default Tauri mipmaps/adaptive icon with Fivida’s own icon at every density. Windows/Linux/macOS shortcuts and window icons already use it.
+- **4K / readability** — new interface scale setting in the project menu (Auto, 90–200%). Desktop Tauri uses native webview zoom; mobile/browser uses a compensated CSS zoom. Default Auto scales up on large monitors.
+- **Mobile panel width** — inspector, tabs and controls now fill the whole viewport instead of stopping at 284px.
+- **Android safe areas** — top bar is padded for the status bar and bottom panel for the gesture/navigation bar; viewport-fit=cover.
+- **Android versionCode** — bumped for this review build while keeping version 2.1.0.
 
 ### Changed
 

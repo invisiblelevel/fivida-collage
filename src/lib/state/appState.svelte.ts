@@ -30,6 +30,7 @@ import type {
 } from '$lib/render/types.js';
 import { GifSource } from '$lib/render/gifSource.js';
 import { defaultCollage } from '$lib/render/defaults.js';
+import { setWebviewZoom } from '$lib/platform.js';
 
 const uid = () => {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
@@ -56,6 +57,8 @@ export class AppState {
   locale = $state<Locale>(getInitialLocale());
   viewZoom = $state(1);
   theme = $state<'dark' | 'light'>('dark');
+  uiScale = $state(1);
+  uiScaleSetting = $state<number | 'auto'>('auto');
 
   // Modals and menus
   showExport = $state(false);
@@ -209,6 +212,43 @@ export class AppState {
     this.theme = theme;
     if (typeof document !== 'undefined') document.documentElement.dataset.theme = theme;
     if (typeof localStorage !== 'undefined') localStorage.setItem('fivida.theme', theme);
+  }
+
+  autoUiScale(): number {
+    if (typeof window === 'undefined') return 1;
+    const width = window.screen?.width || window.innerWidth || 1440;
+    const height = window.screen?.height || window.innerHeight || 900;
+    const raw = Math.min(width / 1600, height / 900);
+    return Math.round(Math.max(1, Math.min(2, raw)) * 20) / 20;
+  }
+
+  initUiScale() {
+    let setting: number | 'auto' = 'auto';
+    try {
+      const saved = localStorage.getItem('fivida.uiScale');
+      if (saved === 'auto') setting = 'auto';
+      else if (saved) {
+        const value = Number(saved);
+        if (Number.isFinite(value)) setting = Math.max(0.8, Math.min(2, value));
+      }
+    } catch { /* storage unavailable */ }
+    this.applyUiScale(setting);
+  }
+
+  async applyUiScale(setting: number | 'auto') {
+    this.uiScaleSetting = setting;
+    this.uiScale = setting === 'auto' ? this.autoUiScale() : Math.max(0.8, Math.min(2, setting));
+    if (typeof document === 'undefined') return;
+    // CSS zoom is the fallback (browser, Android WebView). Desktop Tauri
+    // uses native webview zoom, which also handles viewport units correctly.
+    document.documentElement.style.setProperty('--ui-scale', String(this.uiScale));
+    const native = await setWebviewZoom(this.uiScale);
+    if (native) document.documentElement.style.removeProperty('--ui-scale');
+    try { localStorage.setItem('fivida.uiScale', String(setting)); } catch { /* ignore */ }
+  }
+
+  setUiScale(setting: number | 'auto') {
+    void this.applyUiScale(setting);
   }
 
   setViewZoom(level: number) {

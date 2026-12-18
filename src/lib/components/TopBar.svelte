@@ -142,6 +142,27 @@
     <button class="menu-item" onclick={toggleTheme}>
       {#if app.theme === 'dark'}<Sun size={15} /><span>{tr('top.lightTheme')}</span>{:else}<Moon size={15} /><span>{tr('top.darkTheme')}</span>{/if}
     </button>
+    <div class="menu-label">{tr('top.uiScale')}</div>
+    <div class="scale-row">
+      <select
+        class="scale-select"
+        aria-label={tr('top.uiScale')}
+        value={String(app.uiScaleSetting)}
+        onchange={(event) => {
+          const value = (event.currentTarget as HTMLSelectElement).value;
+          app.setUiScale(value === 'auto' ? 'auto' : Number(value));
+        }}
+      >
+        <option value="auto">{tr('top.uiScaleAuto')}</option>
+        <option value="0.9">90%</option>
+        <option value="1">100%</option>
+        <option value="1.1">110%</option>
+        <option value="1.25">125%</option>
+        <option value="1.5">150%</option>
+        <option value="1.75">175%</option>
+        <option value="2">200%</option>
+      </select>
+    </div>
     <div class="menu-sep"></div>
     <button class="menu-item" onclick={() => { menuOpen = false; app.showAbout = true; }}><Info size={15} /><span>{tr('top.about')}</span></button>
     <button class="menu-item" onclick={() => { menuOpen = false; app.showSupport = true; }}><Heart size={15} /><span>{tr('top.support')}</span></button>
@@ -164,6 +185,8 @@
     padding: 0 18px;
     background: var(--panel);
     border-bottom: 1px solid var(--border);
+    padding-top: env(safe-area-inset-top, 0px);
+    height: calc(56px + env(safe-area-inset-top, 0px));
   }
   .left { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .logo {
@@ -232,9 +255,9 @@
   .export-btn:hover { background: var(--accent-hover); }
   .more { display: none; }
 
-  .menu-backdrop { position: fixed; inset: 56px 0 0; z-index: 40; }
+  .menu-backdrop { position: fixed; inset: calc(56px + env(safe-area-inset-top, 0px)) 0 0; z-index: 40; }
   .project-menu {
-    position: absolute; top: 50px; left: 130px; z-index: 50;
+    position: absolute; top: calc(50px + env(safe-area-inset-top, 0px)); left: 130px; z-index: 50;
     width: 250px; padding: 8px;
     background: var(--panel); border: 1px solid var(--border);
     border-radius: 10px; box-shadow: var(--shadow-lg);
@@ -266,6 +289,14 @@
   }
   .lang-btn:hover { color: var(--text-2); border-color: var(--border-strong); }
   .lang-btn.active { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
+  .scale-row { padding: 0 7px 7px; }
+  .scale-select {
+    width: 100%; height: 29px; padding: 0 8px;
+    border-radius: 5px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 11px;
+    outline: none;
+  }
+  .scale-select:focus { border-color: var(--accent); }
   .menu-version { padding: 7px 8px 2px; font-size: 9px; color: var(--text-4); text-align: right; font-variant-numeric: tabular-nums; }
 
   @media (max-width: 1100px) {
@@ -280,7 +311,7 @@
     .project-menu { left: 12px; }
   }
   @media (max-width: 640px) {
-    .topbar { height: 52px; padding: 0 8px; gap: 4px; grid-template-columns: minmax(0, 1fr) auto auto; }
+    .topbar { height: calc(52px + max(env(safe-area-inset-top, 0px), 24px)); padding: 0 8px; padding-top: max(env(safe-area-inset-top, 0px), 24px); gap: 4px; grid-template-columns: minmax(0, 1fr) auto auto; }
     .left { gap: 6px; }
     .wordmark, .divider, .zoom-pill { display: none; }
     .logo { width: 28px; height: 28px; }
@@ -292,10 +323,11 @@
     .ghost-btn { display: none; }
     .export-btn { height: 34px; padding: 0 10px; gap: 5px; }
     .more { display: grid; width: 34px; }
-    .menu-backdrop { inset: 52px 0 0; }
-    .project-menu { position: fixed; top: 50px; left: 8px; right: 8px; width: auto; max-height: calc(100dvh - 60px); overflow-y: auto; }
+    .menu-backdrop { inset: calc(52px + max(env(safe-area-inset-top, 0px), 24px)) 0 0; }
+    .project-menu { position: fixed; top: calc(50px + max(env(safe-area-inset-top, 0px), 24px)); left: 8px; right: 8px; width: auto; max-height: calc(100dvh - 60px); overflow-y: auto; }
     .menu-item { height: 38px; font-size: 12px; }
     .menu-project input { height: 36px; }
     .lang-btn { height: 32px; }
+    .scale-select { height: 38px; font-size: 12px; }
   }
 </style>

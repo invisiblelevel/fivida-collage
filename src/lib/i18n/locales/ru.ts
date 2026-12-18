@@ -36,6 +36,8 @@ const ru: Dict = {
     privacy: '100% локально',
     lightTheme: 'Светлая тема',
     darkTheme: 'Тёмная тема',
+    uiScale: 'Масштаб интерфейса',
+    uiScaleAuto: 'Авто',
   },
   empty: {
     title: 'Перетащи фото сюда',

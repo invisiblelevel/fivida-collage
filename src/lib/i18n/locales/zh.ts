@@ -36,6 +36,8 @@ const zh: Dict = {
     privacy: '100% 本地',
     lightTheme: '浅色主题',
     darkTheme: '深色主题',
+    uiScale: '界面缩放',
+    uiScaleAuto: '自动',
   },
   empty: {
     title: '把照片拖到这里',

@@ -34,6 +34,8 @@ const en = {
     privacy: '100% local',
     lightTheme: 'Light theme',
     darkTheme: 'Dark theme',
+    uiScale: 'Interface scale',
+    uiScaleAuto: 'Auto',
   },
   empty: {
     title: 'Drop your photos here',
