@@ -210,7 +210,7 @@ docs/                  screenshots, demo GIF, landing page
 - [x] Freeform layout editor
 - [x] Linux builds
 - [x] macOS universal DMG (ad-hoc signed)
-- [x] Android arm64 build (debug APK in v2.1.0 draft)
+- [x] Android arm64 build (debug-signed release APK in v2.1.0 draft)
 - [ ] Android release signing and Play Store packaging
 
 ### Support
@@ -242,7 +242,7 @@ Fivida Collage 2.1 — лёгкий редактор коллажей для Win
 - **Текст и стикеры** — 6 шрифтов, 118 Twemoji-стикеров, обводка, фон, поворот и масштаб
 - **Свободная раскладка** — перетаскивай фото, меняй размер, поворачивай и перекрывай
 - **HEIC** — фото с iPhone конвертируются локально
-- **Android** — arm64 debug APK в драфт-релизе 2.1.0
+- **Android** — arm64 APK (debug-signed) в драфт-релизе 2.1.0
 - **GIF-коллажи** — до 4 гифок, 512/768/1024 px, 10–15 fps, 1–8 секунд, экспорт в GIF
 - **Кадрирование** — тяните фото внутри ячейки, колесо мыши меняет масштаб
 - **Фоны** — цвет, 14 бесшовных SVG-узоров, своя картинка, прозрачность
